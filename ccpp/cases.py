@@ -36,6 +36,10 @@ def load_cases(manifest: Path) -> list[Case]:
         if "crop" in record:
             grid = grid.crop(*record["crop"])
             provenance += f" crop {record['crop']}"
+        if "refine" in record:
+            factor = int(record["refine"])
+            grid = grid.refine(factor)
+            provenance += f" refine x{factor}"
         start = tuple(record["start"])
         if len(start) != 2 or any(type(value) is not int for value in start):
             raise ValueError("Case start must be [row, column] using zero-based integers")

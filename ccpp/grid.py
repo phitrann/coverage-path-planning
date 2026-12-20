@@ -54,6 +54,18 @@ class Grid:
             raise ValueError("Crop must fit inside the source map")
         return Grid(tuple(row[left:left + width] for row in self.rows[top:top + height]))
 
+    def refine(self, factor: int) -> "Grid":
+        """Subdivide each cell into a factor x factor block of identical tiles."""
+        if factor < 1:
+            raise ValueError("Refinement factor must be >= 1")
+        if factor == 1:
+            return self
+        expanded: list[str] = []
+        for row in self.rows:
+            wide = "".join(tile * factor for tile in row)
+            expanded.extend([wide] * factor)
+        return Grid(tuple(expanded))
+
 
 def read_movingai(path: Path) -> Grid:
     lines = path.read_text(encoding="ascii").splitlines()

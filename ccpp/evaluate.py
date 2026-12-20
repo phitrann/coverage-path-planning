@@ -11,6 +11,36 @@ class InvalidPath(ValueError):
 
 
 @dataclass(frozen=True)
+class ExecutionModel:
+    """Linear kinematic time and energy model for 4-neighbor grid coverage.
+
+    Completion time: T_exec = steps * move_time_s + turns_90 * turn_time_s
+    Energy:          E      = steps * move_energy_j + turns_90 * turn_energy_j
+    """
+
+    move_time_s: float = 1.0
+    turn_time_s: float = 1.0
+    move_energy_j: float = 1.0
+    turn_energy_j: float = 1.5
+
+    def __post_init__(self) -> None:
+        if any(
+            value < 0
+            for value in (self.move_time_s, self.turn_time_s, self.move_energy_j, self.turn_energy_j)
+        ):
+            raise ValueError("Execution model parameters must be non-negative")
+
+    def completion_time(self, steps: int, turns_90: int) -> float:
+        return steps * self.move_time_s + turns_90 * self.turn_time_s
+
+    def energy(self, steps: int, turns_90: int) -> float:
+        return steps * self.move_energy_j + turns_90 * self.turn_energy_j
+
+
+DEFAULT_EXECUTION_MODEL = ExecutionModel()
+
+
+@dataclass(frozen=True)
 class PathMetrics:
     reachable_cells: int
     unique_cells: int
@@ -23,8 +53,14 @@ class PathMetrics:
     def complete(self) -> bool:
         return self.unique_cells == self.reachable_cells
 
-    def cost(self, turn_weight: int = 1) -> int:
+    def cost(self, turn_weight: int | float = 1) -> int | float:
         return self.steps + turn_weight * self.turns_90
+
+    def completion_time(self, model: ExecutionModel = DEFAULT_EXECUTION_MODEL) -> float:
+        return model.completion_time(self.steps, self.turns_90)
+
+    def energy(self, model: ExecutionModel = DEFAULT_EXECUTION_MODEL) -> float:
+        return model.energy(self.steps, self.turns_90)
 
 
 def turn_units(previous: int, current: int) -> int:
