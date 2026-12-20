@@ -43,7 +43,21 @@ Bảng~\ref{tab:exact-ablation} trình bày đối chứng trực tiếp giữa 
 \end{tabular}
 \end{table}
 
-Kết quả cho thấy trên mọi ca kiểm chứng ($N \le 12$), A* luôn cho cùng nghiệm $J_1^*$ với Dijkstra (xác nhận thực nghiệm tính khả chấp), đồng thời mức cắt tỉa tăng mạnh theo $N$: từ $2{,}8\times$ trên lưới $2\times 2$ lên \textbf{60,09$\times$} trên \texttt{rect-12} (nhanh hơn $7{,}98\times$) và \textbf{94,65$\times$} trên \texttt{L-room-12} (nhanh hơn $6{,}98\times$). Trên các lưới rất nhỏ ($N \le 6$), chi phí tính trước $\mathrm{MST}(U)$ khiến thời gian tuyệt đối của A* nhỉnh hơn Dijkstra không đáng kể ($\sim 0{,}1\,\text{ms}$), nhưng ngay từ $N \ge 9$ A* vượt trội cả về số node mở rộng lẫn thời gian chạy.
+Kết quả cho thấy trên mọi ca kiểm chứng ($N \le 12$), A* luôn cho cùng nghiệm $J_1^*$ với Dijkstra (xác nhận thực nghiệm tính khả chấp), đồng thời mức cắt tỉa tăng mạnh theo $N$: từ $2{,}8\times$ trên lưới $2\times 2$ lên \textbf{60,09$\times$} trên \texttt{rect-12} (nhanh hơn $7{,}98\times$) và \textbf{94,65$\times$} trên \texttt{L-room-12} (nhanh hơn $6{,}98\times$). Trên các lưới rất nhỏ ($N \le 6$), chi phí tính trước $\mathrm{MST}(U)$ khiến thời gian tuyệt đối của A* nhỉnh hơn Dijkstra không đáng kể ($\sim 0{,}1\,\text{ms}$), nhưng ngay từ $N \ge 9$ A* vượt trội cả về số node mở rộng lẫn thời gian chạy (Hình~\ref{fig:exact-expansions}). Hình~\ref{fig:path-square16} minh họa trực quan sự khác biệt giữa tour tối ưu $J_1^* = 23$ ($0\%$ overlap) và DFS tham chiếu ($J_1 = 46$) trên lưới $4\times 4$.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{exact_expansions.pdf}
+\caption{So sánh số trạng thái mở rộng trên thang $\log_{10}$ giữa Exact A* (admissible lower bound) và Dijkstra ($h \equiv 0$) trên \texttt{manifests/tiny\_exact.json}.}
+\label{fig:exact-expansions}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.78\textwidth]{path_square-16.pdf}
+\caption{Đối chiếu đường đi phủ lưới trên \texttt{square-16} ($4\times 4$): DFS tham chiếu ($L=30, T_{90}=16, J_1=46$, nhiều ô đi lặp màu vàng) và lời giải tối ưu toàn cục của Exact A* ($L^*=16, T_{90}^*=7, J_1^*=23$, $0\%$ overlap).}
+\label{fig:path-square16}
+\end{figure}
 
 \subsection{So sánh STC, Wavefront và BA* trên tập MovingAI}
 \label{sec:benchmark-results}
