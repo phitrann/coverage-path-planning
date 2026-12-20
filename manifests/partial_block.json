@@ -1,0 +1,92 @@
+[
+  {
+    "name": "raw-8room-32",
+    "family": "room_raw",
+    "map": "../data/movingai/8room_000.map",
+    "crop": [
+      0,
+      0,
+      32,
+      32
+    ],
+    "start": [
+      10,
+      2
+    ]
+  },
+  {
+    "name": "raw-16room-64",
+    "family": "room_raw",
+    "map": "../data/movingai/16room_000.map",
+    "crop": [
+      64,
+      64,
+      64,
+      64
+    ],
+    "start": [
+      18,
+      34
+    ]
+  },
+  {
+    "name": "raw-32room-64",
+    "family": "room_raw",
+    "map": "../data/movingai/32room_000.map",
+    "crop": [
+      64,
+      64,
+      64,
+      64
+    ],
+    "start": [
+      2,
+      34
+    ]
+  },
+  {
+    "name": "raw-maze1-32",
+    "family": "maze_raw",
+    "map": "../data/movingai/maze512-1-0.map",
+    "crop": [
+      0,
+      0,
+      32,
+      32
+    ],
+    "start": [
+      1,
+      1
+    ]
+  },
+  {
+    "name": "raw-maze4-64",
+    "family": "maze_raw",
+    "map": "../data/movingai/maze512-4-0.map",
+    "crop": [
+      64,
+      64,
+      64,
+      64
+    ],
+    "start": [
+      8,
+      12
+    ]
+  },
+  {
+    "name": "raw-maze8-64",
+    "family": "maze_raw",
+    "map": "../data/movingai/maze512-8-0.map",
+    "crop": [
+      64,
+      64,
+      64,
+      64
+    ],
+    "start": [
+      0,
+      10
+    ]
+  }
+]

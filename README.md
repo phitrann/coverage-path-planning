@@ -1,71 +1,92 @@
-# GTNC Topic 6 – Grid coverage
+# GTNC Topic 6 – Grid Coverage Path Planning
 
-So sánh STC, Wavefront và BA* theo coverage, độ dài, số lần quay, overlap và runtime trên lưới. Repo có sẵn runner và lời giải tối ưu cho các map nhỏ để nhóm kiểm tra kết quả của từng thuật toán.
+So sánh **STC**, **Wavefront** và **BA*** theo đủ 6 metric CCPP chuẩn (**coverage**, **độ dài**, **số lần quay**, **overlap**, **thời gian hoàn thành / năng lượng**, **runtime**) kèm **peak memory**, **optimality gap** bằng **exact A* solver** (admissible lower bound), kiểm định phi tham số (**Wilcoxon / Mann–Whitney**) và phân tích độ nhạy theo trọng số quay $\lambda$.
 
-## Chạy thử
+## Yêu cầu môi trường
 
-Cần Python 3.9 trở lên. Runner dùng thư viện chuẩn.
+- **Python 3.10+** (đã kiểm chứng trên `Python 3.12.14`).
+- Toàn bộ lõi benchmark, solver tối ưu A*/Dijkstra, kiểm định thống kê và xuất biểu đồ SVG chỉ dùng **thư viện chuẩn Python** (xem `requirements.txt`, không cần cài thêm package ngoài).
+
+## Chạy nhanh & kiểm thử
 
 ```sh
 python3 -m unittest discover -s tests -v
 python3 -m ccpp.run --pilot --out out/pilot --repeats 3 --save-paths
+python3 -m ccpp.analyze out/pilot/summary.csv --out out/pilot/analysis
 python3 -m ccpp.plot_runtime out/pilot/summary.csv out/pilot/runtime.svg --title 'Pilot tổng hợp – DFS tham chiếu'
+python3 -m ccpp.plot_paths out/pilot/paths.json --case narrow-door-9 --out out/pilot/narrow-door-9.svg
 ```
-
-Pilot dùng 10 map tổng hợp và một DFS tham chiếu để kiểm tra pipeline. Kết quả trên map vuông 2×2 tính được bằng tay. Tour tối ưu có 4 bước và 3 lần quay 90°, chi phí 7. DFS tham chiếu đi 6 bước, có 6 đơn vị quay và chi phí 12, tức gap 71,4% với chi phí mặc định. Dùng pilot để thử tích hợp và chuẩn bị demo.
 
 ## Ghép thuật toán của nhóm
 
 | Người | Module gợi ý | Đầu ra |
 |---|---|---|
-| Huy | `stc.py` | STC và biến thể giảm số lần quay |
+| Huy | `ba_star.py` | BA* và demo |
 | Khang | `wavefront.py` | Wavefront và đối chiếu phép đo |
-| Tấn | `ba_star.py` | BA* và demo |
-| Phi | `ccpp/` | Runner, solver tối ưu, thiết kế thực nghiệm và tổng hợp |
+| Tấn | `stc.py` | STC và biến thể giảm số lần quay (hướng mở rộng TMSTC* / đổi cạnh) |
+| Phi | `ccpp/` | Runner, exact A* solver, thiết kế thực nghiệm, phân tích thống kê và tổng hợp |
 
-Từ thư mục gốc, mỗi module cung cấp `plan(grid, start)`. `grid.rows` là tuple các dòng gồm `.` và `#`. Hàm `grid.neighbors(cell)` trả hàng xóm đi được theo bốn hướng. `start` và từng bước có tọa độ `(hàng, cột)` tính từ 0. Đường đi bắt đầu và kết thúc tại `start`. Mỗi bước di chuyển sang đúng một ô kề.
+Từ thư mục gốc, mỗi module cung cấp hàm `plan(grid, start)`:
+- `grid.rows` là `tuple[str, ...]` gồm `.` (trống) và `#` (vật cản); `grid.neighbors(cell)` trả các ô kề 4 hướng đi được.
+- `start` và mỗi bước có tọa độ `(row, col)` tính từ 0; đường đi bắt đầu và kết thúc tại `start`, mỗi bước đi đúng 1 ô kề 4 hướng.
 
 ```sh
-python3 -m ccpp.run --pilot --out out/integration \
+python3 -m ccpp.run --cases manifests/report.json --out out/report --repeats 5 \
   --planner STC=stc:plan \
   --planner Wavefront=wavefront:plan \
   --planner 'BA*=ba_star:plan'
+python3 -m ccpp.analyze out/report/summary.csv --out out/report/analysis
+python3 -m ccpp.plot_runtime out/report/summary.csv out/report/runtime.svg
 ```
 
-Chạy bất kỳ module nào đã sẵn sàng bằng một đối số `--planner`. Phần output vẫn tách riêng ca phủ đủ, ca phủ thiếu và ca lỗi.
+Chạy riêng từng module ngay khi có bằng một cờ `--planner`. Nếu thuật toán có yếu tố ngẫu nhiên (như STC đổi cạnh ngẫu nhiên / GA), dùng `--repeats 30` (theo quy chuẩn thực nghiệm) và chỉ dùng `random` chuẩn của Python (runner tự đặt seed theo từng lần chạy).
 
-## Chạy benchmark
+## Bộ dữ liệu MovingAI và 4 manifest đi kèm
 
-Tải map [Room](https://movingai.com/benchmarks/room/index.html) và [Maze](https://movingai.com/benchmarks/maze/index.html). Mỗi case trong manifest JSON có `name`, `family`, `start` và `map` hoặc `rows`. Đường dẫn `map` tính từ manifest. `crop` là tùy chọn, theo thứ tự `[top, left, height, width]`. Điểm xuất phát tính trên lưới sau khi crop. Giữ thông tin map gốc và tọa độ crop để chạy lại. Mẫu dưới đây chạy được ngay bằng `rows`.
+Tất cả `.map` trong `data/movingai/` là bản đồ gốc chưa chỉnh sửa từ Moving AI Lab (chi tiết nguồn và SHA-256 trong `data/movingai/PROVENANCE.md`). Tập chỉnh tham số (`*_001.map`, `*-1.map`) tách hoàn toàn khỏi tập báo cáo (`*_000.map`, `*-0.map`):
 
-```json
-[
-  {"name": "square-4", "family": "tiny", "rows": ["..", ".."], "start": [0, 0]}
-]
-```
+| Manifest | Số ca | Mục đích |
+|---|---|---|
+| `manifests/tiny_exact.json` | 10 (`3–16` ô) | Đo optimality gap và so sánh số node mở rộng **A* vs Dijkstra** (`--exact-method both`) |
+| `manifests/tuning.json` | 6 (`32, 64, 128`) | Tập chỉnh tham số độc lập (`8room_001`, `16room_001`, `maze512-1-1`, `maze512-2-1`) |
+| `manifests/report.json` | 30 (`32, 64, 128`, 5 `room` + 5 `maze`/mức) | Tập báo cáo chính, tinh chỉnh `2×2` bảo toàn cấu trúc MovingAI để STC/Wavefront/BA* cùng phủ 100% |
+| `manifests/partial_block.json` | 6 (`32, 64` cắt thô) | Tập stress-test cửa 1 ô / hành lang hẹp minh họa ô bị bỏ sót của STC (0%–88,8%) |
+
+### Chạy đối chứng Exact A* vs Dijkstra trên `tiny_exact.json`
 
 ```sh
-python3 -m ccpp.run --cases benchmark.json --out out/benchmark --repeats 3 \
-  --planner STC=stc:plan \
-  --planner Wavefront=wavefront:plan \
-  --planner 'BA*=ba_star:plan'
-python3 -m ccpp.plot_runtime out/benchmark/summary.csv out/benchmark/runtime.svg
+python3 -m ccpp.run --cases manifests/tiny_exact.json --out out/tiny_exact \
+  --repeats 1 --exact-method both --exact-max-cells 12 --save-paths
+python3 -m ccpp.run --cases manifests/tiny_exact.json --out out/tiny_exact_16 \
+  --repeats 1 --exact-method astar --exact-max-cells 16 --save-paths
+python3 -m ccpp.analyze out/tiny_exact/summary.csv --out out/tiny_exact/analysis
+python3 -m ccpp.plot_paths out/tiny_exact_16/paths.json --all --out out/tiny_exact_16/figs
 ```
 
-- `runs.csv` lưu từng lần chạy, seed, trạng thái và lý do lỗi. `summary.csv` lưu số ca phủ đủ, phủ thiếu và lỗi, cùng median theo từng case. `environment.json` ghi cấu hình chạy.
-- Thêm `--save-paths` trên các case demo để xuất map và đường đi đầu tiên hợp lệ của mỗi thuật toán. Map nhỏ có cả đường đi tối ưu.
-- Chốt chung map và điểm xuất phát. Chạy ba baseline ngay sau kiểm thử tích hợp. Có thể chạy tính gap và ablation STC song song. Tách map chỉnh tham số khỏi tập báo cáo, và dùng cùng danh sách case cho mọi phương pháp.
-- Nếu có lựa chọn ngẫu nhiên, dùng seed được runner đặt qua `random` của Python, chạy tối thiểu 30 lần mỗi instance theo đề và báo cáo median cùng IQR. Chỉ dùng kiểm định trên các quan sát độc lập phù hợp, chẳng hạn Wilcoxon trên chênh lệch của cùng các map báo cáo. Số lần đo lại runtime trên cùng một map phản ánh nhiễu đo.
-- Dùng `python3 -m cProfile -s cumulative -m ccpp.run ...` trong một lượt riêng để tìm phần tốn thời gian. Khi báo cáo runtime, ghi cấu hình máy và lấy số đo từ lượt chạy bình thường.
+### Profiling hiệu năng
 
-## Quy ước đo và lời giải tối ưu
+Chạy `cProfile` ở một lượt riêng (không dùng số runtime từ lượt profiling để báo cáo):
 
-Coverage lấy số ô đã đi qua chia cho số ô trống đi tới được từ start trên lưới gốc của case. Overlap là số lượt thăm lặp chia cho tổng lượt thăm, bỏ bản ghi start ở bước quay về cuối cùng. Một lần quay đầu tính hai đơn vị 90°. Hướng ban đầu tự do. Hướng sau khi trở lại start cũng tự do. Runtime đo từ lúc gọi planner tới khi thu được đường đi, trước validation.
+```sh
+python3 -m cProfile -s cumulative -m ccpp.run --cases manifests/tuning.json --out out/profile --repeats 1 --no-memory
+```
 
-Khi so sánh độ dài và số lần quay, đối chiếu trên cùng các instance có coverage 100% cho mọi thuật toán được so sánh. Báo cáo coverage và số ca phủ thiếu trên toàn bộ tập để thấy thất bại của từng phương pháp.
+## Quy ước đo, mô hình năng lượng và Exact A* Solver
 
-Chi phí gap là `số bước + trọng số quay × số lần quay 90°`, mặc định trọng số 1. Dijkstra duyệt trạng thái gồm ô hiện tại, hướng vừa di chuyển và bitmask ô đã phủ. Thuật toán dừng khi lấy khỏi hàng đợi một trạng thái đã phủ đủ và ở start. Mỗi cạnh có chi phí dương, nên đường đi tìm được tối ưu theo chi phí đã chọn. Với `n` ô tới được, không gian trạng thái có cận `O(n × 2^n)`. Mỗi trạng thái có tối đa 4 cạnh. Solver chạy trên các case có tối đa 12 ô, và gap dành cho các đường đi hợp lệ phủ đủ. Dùng chung điều kiện đầu, cuối và trọng số cho mọi phương pháp.
+- **6 metric CCPP bắt buộc:**
+  1. `coverage_pct`: số ô duy nhất đã đi qua / số ô trống tới được từ `start` trên lưới gốc.
+  2. `steps` ($L$): tổng số bước đi (không tính ô mở đầu).
+  3. `turns_90` ($T_{90}$): tổng số đơn vị quay 90° (quay 180° tính 2 đơn vị; hướng xuất phát và hướng kết thúc tự do).
+  4. `overlap_pct`: tỷ lệ lượt thăm lặp (không tính bản ghi `start` ở bước khép kín cuối cùng).
+  5. `completion_time_s` & `energy_j`: mô hình tuyến tính $T_{\text{exec}} = L \cdot t_{\text{move}} + T_{90} \cdot t_{\text{turn}}$ (mặc định `1.0 s/ô`, `1.0 s/90°`) và $E = L \cdot e_{\text{move}} + T_{90} \cdot e_{\text{turn}}$ (mặc định `1.0 J/ô`, `1.5 J/90°`).
+  6. `runtime_ms`: thời gian gọi planner bằng `perf_counter_ns()`, tách hoàn toàn khỏi lượt đo `peak_memory_kb` bằng `tracemalloc` để không làm nhiễu runtime.
+- **Thống kê & so sánh công bằng:** Chỉ so độ dài, lượt quay, thời gian hoàn thành, năng lượng và overlap trên tập các ca mà mọi thuật toán được so đều đạt 100% coverage; báo coverage và số ca phủ thiếu trên toàn bộ tập. `ccpp.analyze` xuất `median + IQR`, kiểm định **Wilcoxon signed-rank** (exact DP cho $n \le 20$, xấp xỉ chuẩn có hiệu chỉnh tie + liên tục cho $n > 20$), độ nhạy theo $\lambda$ kèm ngưỡng đảo chiều $\lambda^*$, và hệ số góc thực nghiệm log–log.
+- **Exact A* Solver (`ccpp/exact.py`):** Tìm tour khép kín tối ưu toàn cục theo $J = L + \lambda T_{90}$ trên không gian trạng thái `(ô, hướng vào, bitmask ô đã phủ)` với admissible heuristic:
+  - Cận dưới số bước trên tập ô chưa phủ $U$: $L_{\text{LB}} = \max\bigl(\min_{w \in U}\mathrm{dist}(u,w) + \mathrm{MST}(U) + \min_{w \in U}\mathrm{dist}(w,s),\; \max_{w \in U}(\mathrm{dist}(u,w)+\mathrm{dist}(w,s))\bigr)$.
+  - Cận dưới số lần quay 90°: chi phí ngắn nhất trên đồ thị vòng 4 hướng $C_4$ từ hướng hiện tại phủ đủ tập hướng bắt buộc suy ra từ bounding box của $U \cup \{u, s\}$.
+  - Khi $U = \emptyset$, dùng chi phí quay về `start` chính xác tính trước bằng Dijkstra ngược trên `(ô, hướng)`.
 
-Định dạng map được mô tả tại [Moving AI Lab](https://movingai.com/benchmarks/formats.html). Khi dùng dữ liệu MovingAI trong báo cáo, trích Nathan R. Sturtevant, *Benchmarks for Grid-Based Pathfinding*, 2012.
+## Tài liệu tham khảo dữ liệu & ghi nhận AI
 
-Bản khởi đầu runner, solver và tài liệu có hỗ trợ của Codex. Ghi phạm vi hỗ trợ AI trong báo cáo theo hướng dẫn môn học.
+- Dữ liệu bản đồ MovingAI: Nathan R. Sturtevant, *Benchmarks for Grid-Based Pathfinding*, IEEE TCIAIG, 4(2):144–148, 2012 (`https://movingai.com/benchmarks/formats.html`).
+- Mã nguồn hạ tầng, bộ test và tài liệu được phát triển có hỗ trợ của AI coding assistant (Codex / Antigravity); phạm vi sử dụng được khai báo cụ thể trong phụ lục báo cáo theo quy định môn học.

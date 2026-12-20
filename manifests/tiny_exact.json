@@ -1,0 +1,131 @@
+[
+  {
+    "name": "corridor-3",
+    "family": "tiny",
+    "rows": [
+      "..."
+    ],
+    "start": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "square-4",
+    "family": "tiny",
+    "rows": [
+      "..",
+      ".."
+    ],
+    "start": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "rect-6",
+    "family": "tiny",
+    "rows": [
+      "...",
+      "..."
+    ],
+    "start": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "room-9",
+    "family": "tiny",
+    "rows": [
+      "...",
+      "...",
+      "..."
+    ],
+    "start": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "narrow-door-9",
+    "family": "tiny",
+    "rows": [
+      "..#..",
+      "....."
+    ],
+    "start": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "dead-end-T-8",
+    "family": "tiny",
+    "rows": [
+      ".....",
+      "##.##",
+      "##.##",
+      "##.##"
+    ],
+    "start": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "rect-12",
+    "family": "tiny",
+    "rows": [
+      "....",
+      "....",
+      "...."
+    ],
+    "start": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "L-room-12",
+    "family": "tiny",
+    "rows": [
+      "....",
+      "....",
+      "..##",
+      "..##"
+    ],
+    "start": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "pillar-room-14",
+    "family": "tiny",
+    "rows": [
+      "....",
+      ".#..",
+      "....",
+      "..#."
+    ],
+    "start": [
+      0,
+      0
+    ]
+  },
+  {
+    "name": "square-16",
+    "family": "tiny",
+    "rows": [
+      "....",
+      "....",
+      "....",
+      "...."
+    ],
+    "start": [
+      0,
+      0
+    ]
+  }
+]

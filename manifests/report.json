@@ -1,0 +1,482 @@
+[
+  {
+    "name": "room-32-01",
+    "family": "room",
+    "map": "../data/movingai/8room_000.map",
+    "crop": [
+      0,
+      0,
+      16,
+      16
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      2
+    ]
+  },
+  {
+    "name": "room-32-02",
+    "family": "room",
+    "map": "../data/movingai/8room_000.map",
+    "crop": [
+      0,
+      64,
+      16,
+      16
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      6
+    ]
+  },
+  {
+    "name": "room-32-03",
+    "family": "room",
+    "map": "../data/movingai/8room_000.map",
+    "crop": [
+      64,
+      0,
+      16,
+      16
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      14
+    ]
+  },
+  {
+    "name": "room-32-04",
+    "family": "room",
+    "map": "../data/movingai/8room_000.map",
+    "crop": [
+      64,
+      64,
+      16,
+      16
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      6
+    ]
+  },
+  {
+    "name": "room-32-05",
+    "family": "room",
+    "map": "../data/movingai/8room_000.map",
+    "crop": [
+      128,
+      128,
+      16,
+      16
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      26
+    ]
+  },
+  {
+    "name": "room-64-01",
+    "family": "room",
+    "map": "../data/movingai/8room_000.map",
+    "crop": [
+      160,
+      0,
+      32,
+      32
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      2
+    ]
+  },
+  {
+    "name": "room-64-02",
+    "family": "room",
+    "map": "../data/movingai/8room_000.map",
+    "crop": [
+      160,
+      160,
+      32,
+      32
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      8
+    ]
+  },
+  {
+    "name": "room-64-03",
+    "family": "room",
+    "map": "../data/movingai/16room_000.map",
+    "crop": [
+      0,
+      0,
+      32,
+      32
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      16
+    ]
+  },
+  {
+    "name": "room-64-04",
+    "family": "room",
+    "map": "../data/movingai/16room_000.map",
+    "crop": [
+      0,
+      128,
+      32,
+      32
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      18
+    ]
+  },
+  {
+    "name": "room-64-05",
+    "family": "room",
+    "map": "../data/movingai/16room_000.map",
+    "crop": [
+      128,
+      0,
+      32,
+      32
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      26
+    ]
+  },
+  {
+    "name": "room-128-01",
+    "family": "room",
+    "map": "../data/movingai/16room_000.map",
+    "crop": [
+      192,
+      0,
+      64,
+      64
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      4
+    ]
+  },
+  {
+    "name": "room-128-02",
+    "family": "room",
+    "map": "../data/movingai/16room_000.map",
+    "crop": [
+      192,
+      192,
+      64,
+      64
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      18
+    ]
+  },
+  {
+    "name": "room-128-03",
+    "family": "room",
+    "map": "../data/movingai/16room_000.map",
+    "crop": [
+      256,
+      256,
+      64,
+      64
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      12
+    ]
+  },
+  {
+    "name": "room-128-04",
+    "family": "room",
+    "map": "../data/movingai/32room_000.map",
+    "crop": [
+      0,
+      0,
+      64,
+      64
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      12
+    ]
+  },
+  {
+    "name": "room-128-05",
+    "family": "room",
+    "map": "../data/movingai/32room_000.map",
+    "crop": [
+      128,
+      128,
+      64,
+      64
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      66
+    ]
+  },
+  {
+    "name": "maze-32-01",
+    "family": "maze",
+    "map": "../data/movingai/maze512-1-0.map",
+    "crop": [
+      0,
+      0,
+      16,
+      16
+    ],
+    "refine": 2,
+    "start": [
+      2,
+      2
+    ]
+  },
+  {
+    "name": "maze-32-02",
+    "family": "maze",
+    "map": "../data/movingai/maze512-1-0.map",
+    "crop": [
+      0,
+      64,
+      16,
+      16
+    ],
+    "refine": 2,
+    "start": [
+      2,
+      0
+    ]
+  },
+  {
+    "name": "maze-32-03",
+    "family": "maze",
+    "map": "../data/movingai/maze512-1-0.map",
+    "crop": [
+      64,
+      0,
+      16,
+      16
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      10
+    ]
+  },
+  {
+    "name": "maze-32-04",
+    "family": "maze",
+    "map": "../data/movingai/maze512-1-0.map",
+    "crop": [
+      64,
+      64,
+      16,
+      16
+    ],
+    "refine": 2,
+    "start": [
+      6,
+      14
+    ]
+  },
+  {
+    "name": "maze-32-05",
+    "family": "maze",
+    "map": "../data/movingai/maze512-1-0.map",
+    "crop": [
+      128,
+      128,
+      16,
+      16
+    ],
+    "refine": 2,
+    "start": [
+      6,
+      0
+    ]
+  },
+  {
+    "name": "maze-64-01",
+    "family": "maze",
+    "map": "../data/movingai/maze512-1-0.map",
+    "crop": [
+      160,
+      0,
+      32,
+      32
+    ],
+    "refine": 2,
+    "start": [
+      10,
+      62
+    ]
+  },
+  {
+    "name": "maze-64-02",
+    "family": "maze",
+    "map": "../data/movingai/maze512-1-0.map",
+    "crop": [
+      160,
+      160,
+      32,
+      32
+    ],
+    "refine": 2,
+    "start": [
+      26,
+      34
+    ]
+  },
+  {
+    "name": "maze-64-03",
+    "family": "maze",
+    "map": "../data/movingai/maze512-2-0.map",
+    "crop": [
+      0,
+      0,
+      32,
+      32
+    ],
+    "refine": 2,
+    "start": [
+      2,
+      2
+    ]
+  },
+  {
+    "name": "maze-64-04",
+    "family": "maze",
+    "map": "../data/movingai/maze512-2-0.map",
+    "crop": [
+      0,
+      128,
+      32,
+      32
+    ],
+    "refine": 2,
+    "start": [
+      2,
+      10
+    ]
+  },
+  {
+    "name": "maze-64-05",
+    "family": "maze",
+    "map": "../data/movingai/maze512-2-0.map",
+    "crop": [
+      128,
+      0,
+      32,
+      32
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      20
+    ]
+  },
+  {
+    "name": "maze-128-01",
+    "family": "maze",
+    "map": "../data/movingai/maze512-1-0.map",
+    "crop": [
+      256,
+      0,
+      64,
+      64
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      14
+    ]
+  },
+  {
+    "name": "maze-128-02",
+    "family": "maze",
+    "map": "../data/movingai/maze512-1-0.map",
+    "crop": [
+      256,
+      256,
+      64,
+      64
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      54
+    ]
+  },
+  {
+    "name": "maze-128-03",
+    "family": "maze",
+    "map": "../data/movingai/maze512-2-0.map",
+    "crop": [
+      192,
+      0,
+      64,
+      64
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      2
+    ]
+  },
+  {
+    "name": "maze-128-04",
+    "family": "maze",
+    "map": "../data/movingai/maze512-2-0.map",
+    "crop": [
+      192,
+      192,
+      64,
+      64
+    ],
+    "refine": 2,
+    "start": [
+      0,
+      50
+    ]
+  },
+  {
+    "name": "maze-128-05",
+    "family": "maze",
+    "map": "../data/movingai/maze512-2-0.map",
+    "crop": [
+      256,
+      256,
+      64,
+      64
+    ],
+    "refine": 2,
+    "start": [
+      54,
+      0
+    ]
+  }
+]
