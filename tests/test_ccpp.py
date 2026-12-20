@@ -10,8 +10,16 @@ from ccpp.cases import Case, load_cases, pilot_cases
 from ccpp.evaluate import ExecutionModel, InvalidPath, measure_path
 from ccpp.exact import MAX_EXACT_CELLS, solve_exact
 from ccpp.grid import Grid
+from ccpp.latex_tables import (
+    render_exact_gap_table,
+    render_main_benchmark_table,
+    render_partial_block_table,
+    render_wilcoxon_table,
+)
+from ccpp.plot_exact import render_exact_svg
 from ccpp.plot_paths import render_case_svg
 from ccpp.plot_runtime import chart
+from ccpp.plot_sensitivity import render_sensitivity_svg
 from ccpp.run import benchmark, summarize, write_csv
 from ccpp.stats import iqr, log_log_slope, mann_whitney_u, wilcoxon_signed_rank
 
@@ -236,10 +244,27 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(exact_tbl[0]["expansion_reduction_x"], 10.0)
 
         with tempfile.TemporaryDirectory() as tmp:
-            csv_path = Path(tmp) / "summary.csv"
+            tmp_path = Path(tmp)
+            csv_path = tmp_path / "summary.csv"
+            sens_path = tmp_path / "sensitivity_lambda.csv"
+            cross_path = tmp_path / "crossovers.csv"
+            exact_path = tmp_path / "exact_ablation.csv"
+            wil_path = tmp_path / "stats_wilcoxon.csv"
             write_csv(csv_path, rows)
+            write_csv(sens_path, sens)
+            write_csv(cross_path, crossovers)
+            write_csv(exact_path, exact_tbl)
+            write_csv(wil_path, compute_wilcoxon_table(rows))
             svg = chart(csv_path, "Test Runtime")
             self.assertIn("b=1.00", svg)
+            sens_svg = render_sensitivity_svg(sens_path, cross_path)
+            self.assertIn("λ*=1.00", sens_svg)
+            exact_svg = render_exact_svg(exact_path)
+            self.assertIn("10.0×", exact_svg)
+            self.assertIn(r"\begin{table}", render_main_benchmark_table(csv_path))
+            self.assertIn(r"\begin{table}", render_wilcoxon_table(wil_path))
+            self.assertIn(r"\begin{table}", render_partial_block_table(csv_path))
+            self.assertIn(r"\begin{table}", render_exact_gap_table(csv_path))
 
     def test_bundled_movingai_manifests_load_and_have_disjoint_splits(self):
         manifests = REPO_ROOT / "manifests"

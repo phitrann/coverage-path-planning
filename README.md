@@ -31,6 +31,17 @@ Từ thư mục gốc, mỗi module cung cấp hàm `plan(grid, start)`:
 - `start` và mỗi bước có tọa độ `(row, col)` tính từ 0; đường đi bắt đầu và kết thúc tại `start`, mỗi bước đi đúng 1 ô kề 4 hướng.
 
 ```sh
+python3 -m ccpp.pipeline --out out/final --repeats 5 \
+  --planner STC=stc:plan \
+  --planner Wavefront=wavefront:plan \
+  --planner 'BA*=ba_star:plan'
+```
+
+Lệnh `ccpp.pipeline` trên chạy trọn gói 1 bước: đối chứng Exact A* vs Dijkstra (`tiny_exact.json`), tập báo cáo chính 30 ca (`report.json`), tập phủ thiếu (`partial_block.json`), kiểm định Wilcoxon + độ nhạy $\lambda$ + độ dốc log–log, xuất toàn bộ hình SVG (và tự chuyển sang PDF/PNG nếu máy có `rsvg-convert`), chạy `cProfile` tách riêng trên `tuning.json`, và sinh sẵn 4 bảng LaTeX `booktabs` trong `out/final/latex_tables/`.
+
+Hoặc chạy riêng từng bước:
+
+```sh
 python3 -m ccpp.run --cases manifests/report.json --out out/report --repeats 5 \
   --planner STC=stc:plan \
   --planner Wavefront=wavefront:plan \
