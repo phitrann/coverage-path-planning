@@ -1,0 +1,199 @@
+\documentclass[a4paper,11pt]{article}
+\usepackage{vntex}
+\usepackage{amsmath,amssymb,latexsym}
+\usepackage{booktabs,array,tabularx,multirow,hhline,caption}
+\usepackage{enumerate}
+\usepackage{color}
+\usepackage{graphicx}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage[lined,boxed,commentsnumbered]{algorithm2e}
+\usepackage[margin=2.2cm,headheight=40pt]{geometry}
+\usepackage{setspace}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{hyperref}
+\hypersetup{urlcolor=blue,linkcolor=black,citecolor=black,colorlinks=true}
+
+\newtheorem{theorem}{{\bf Định lý}}
+\newtheorem{property}{{\bf Tính chất}}
+\newtheorem{proposition}{{\bf Mệnh đề}}
+\newtheorem{corollary}[proposition]{{\bf Hệ quả}}
+\newtheorem{lemma}[proposition]{{\bf Bổ đề}}
+
+\pagestyle{fancy}
+\fancyhead{}
+\fancyhead[L]{
+ \begin{tabular}{rl}
+    \begin{picture}(25,15)(0,0)
+    \put(0,-8){\includegraphics[width=8mm, height=8mm]{hcmut.png}}
+   \end{picture}&
+	\begin{tabular}{l}
+		\textbf{\ttfamily Trường Đại Học Bách Khoa Tp.Hồ Chí Minh}\\
+		\textbf{\ttfamily Khoa Khoa Học và Kỹ Thuật Máy Tính}
+	\end{tabular}
+ \end{tabular}
+}
+\fancyhead[R]{
+	\begin{tabular}{r}
+		\scriptsize \ttfamily CO5115 -- Giải thuật Nâng cao \\
+		\scriptsize \ttfamily Chủ đề 6: Grid-based CCPP
+	\end{tabular}
+}
+\fancyfoot{}
+\fancyfoot[L]{\scriptsize \ttfamily Bài tập lớn môn Giải thuật Nâng cao (CO5115) -- Học kỳ 261}
+\fancyfoot[R]{\scriptsize \ttfamily Trang {\thepage}/\pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\footrulewidth}{0.3pt}
+
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{3}
+
+\begin{document}
+
+\begin{titlepage}
+\begin{center}
+ĐẠI HỌC QUỐC GIA THÀNH PHỐ HỒ CHÍ MINH \\
+TRƯỜNG ĐẠI HỌC BÁCH KHOA \\
+KHOA KHOA HỌC -- KỸ THUẬT MÁY TÍNH
+\end{center}
+
+\vspace{1cm}
+
+\begin{figure}[h!]
+\begin{center}
+\includegraphics[width=3cm]{hcmut.png}
+\end{center}
+\end{figure}
+
+\vspace{0.8cm}
+
+\begin{center}
+\begin{tabular}{c}
+	\multicolumn{1}{c}{\textbf{{\Large BÀI TẬP LỚN -- GIẢI THUẬT NÂNG CAO (CO5115)}}}\\
+	~~\\
+	\hline
+	\\
+	\multicolumn{1}{c}{\textbf{{\Large Chủ đề 6: Grid-based Complete Coverage Path Planning}}}\\
+	\\
+	\textbf{{\LARGE STC, Wavefront, BA* và Giảm số lần quay}}\\
+	\\
+	\hline
+\end{tabular}
+\end{center}
+
+\vspace{2.5cm}
+
+\begin{center}
+\begin{tabular}{rl}
+\textbf{GVHD:} & Lê Hồng Trang \\[4pt]
+\textbf{Học viên:} & Trần Hoàng Anh Phi -- 2670350 \\
+ & Huy -- [MSSV] \\
+ & Khang -- [MSSV] \\
+ & Tấn -- [MSSV] \\
+\end{tabular}
+\end{center}
+
+\vfill
+
+\begin{center}
+{\footnotesize TP. HỒ CHÍ MINH, THÁNG 12/2026}
+\end{center}
+\end{titlepage}
+
+\thispagestyle{empty}
+\tableofcontents
+\newpage
+
+% ============================================================================
+% Mục 1: Giới thiệu & Tổng quan (Phụ trách: Phi)
+% ============================================================================
+\input{sec1_intro_overview}
+
+% ============================================================================
+% Mục 2: Mô hình bài toán (2.1: Phi) và Độ khó tính toán (2.2: Tấn)
+% ============================================================================
+\input{sec2_1_problem_model}
+
+\subsection{Độ khó tính toán và ý tưởng xấp xỉ}
+\label{sec:hardness}
+\emph{[Phụ trách: Tấn -- T08. Trình bày tính NP-hard của bài toán milling / lawn mowing theo Arkin, Fekete và Mitchell~\cite{arkin2000approximation} và ý tưởng xấp xỉ liên quan.]}
+
+% ============================================================================
+% Mục 3: Thuật toán và Phân tích (Tấn: STC, Khang: Wavefront, Huy: BA*)
+% ============================================================================
+\section{Các thuật toán phủ lưới và Phân tích}
+\label{sec:algorithms}
+
+\subsection{Spanning Tree Coverage (STC)}
+\label{sec:alg-stc}
+\emph{[Phụ trách: Tấn -- T08, T13. Ý tưởng, mã giả, bất biến và điều kiện phủ mỗi ô đúng một lần, lập luận độ phức tạp thời gian $O(N)$ và bộ nhớ, cùng ví dụ siêu ô $2\times 2$ bị chiếm một phần gây bỏ sót ô~\cite{gabriely2001spanning}.]}
+
+\subsection{Wavefront}
+\label{sec:alg-wavefront}
+\emph{[Phụ trách: Khang -- T14. Trường khoảng cách bằng BFS, quy tắc chọn bước, xử lý ngõ cụt, điều kiện dừng, tính đúng và độ phức tạp thời gian/bộ nhớ~\cite{zelinsky1993planning}.]}
+
+\subsection{Boustrophedon--A* (BA*) trên lưới tĩnh}
+\label{sec:alg-bastar}
+\emph{[Phụ trách: Huy -- T15. Quét boustrophedon, chọn điểm quay lại, nối vùng chưa phủ bằng A*, ghi rõ điều chỉnh từ biến thể trực tuyến của Viet và cộng sự~\cite{viet2013ba} sang lưới tĩnh đã biết, tính đúng và độ phức tạp.]}
+
+% ============================================================================
+% Mục 4: Thiết kế thực nghiệm & Exact A* Solver (Phụ trách: Phi)
+% ============================================================================
+\input{sec4_experimental_design}
+
+% ============================================================================
+% Mục 5: Kết quả thực nghiệm & Mở rộng (5.1: Phi, 5.2: Tấn)
+% ============================================================================
+\input{sec5_1_exact_and_pilot}
+
+\subsection{Mở rộng (+1 bonus) và Ablation tối ưu cây khung giảm số lần quay}
+\label{sec:extensions}
+\emph{[Phụ trách: Tấn -- T10, T13. Trình bày mở rộng tối ưu cây khung giảm lượt quay theo ý tưởng TMSTC*~\cite{lu2023tmstc} / đổi cạnh cây khung (chạy $\ge 30$ lần có seed nếu ngẫu nhiên), bảng và biểu đồ ablation theo ngân sách thử so với STC-DFS.]}
+
+% ============================================================================
+% Mục 6: Kết luận và Giới hạn (Phụ trách: Phi -- hoàn thiện sau T11)
+% ============================================================================
+\section{Kết luận và Giới hạn}
+\label{sec:conclusion}
+\emph{[Phụ trách: Phi -- T16. Tổng hợp thuật toán phù hợp theo từng loại bản đồ và trọng số quay $\lambda$, các ca phủ thiếu và giới hạn của mô hình chi phí tuyến tính sau khi hoàn tất T11.]}
+
+% ============================================================================
+% Tài liệu tham khảo
+% ============================================================================
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+% ============================================================================
+% Phụ lục (Huy tổng hợp, cả nhóm xác nhận)
+% ============================================================================
+\newpage
+\appendix
+\section{Phụ lục: Tái lập mã nguồn, Bảng đóng góp và Khai báo AI}
+\label{sec:appendix}
+
+\subsection{Kho mã nguồn và lệnh tái lập}
+Mã nguồn đầy đủ, bộ bản đồ MovingAI gốc kèm kiểm tra SHA-256 và bộ kiểm thử tự động (\texttt{12 unit tests}) được lưu tại kho GitHub: \url{https://github.com/phitrann/coverage-path-planning} (yêu cầu \texttt{Python 3.10+}, thuần thư viện chuẩn). Các lệnh tái lập chi tiết nằm trong tệp \texttt{README.md}.
+
+\subsection{Bảng phân công và xác nhận đóng góp}
+\begin{table}[htbp]
+\centering
+\caption{Bảng phân công theo mã nguồn, báo cáo và video (xác nhận tỷ lệ \% trước khi nộp).}
+\label{tab:contributions}
+\footnotesize
+\begin{tabular}{l p{3.8cm} p{3.6cm} c c}
+\toprule
+\textbf{Thành viên} & \textbf{Mã nguồn} & \textbf{Báo cáo} & \textbf{Video} & \textbf{\% Đóng góp} \\
+\midrule
+Trần Hoàng Anh Phi & \texttt{ccpp/} (runner, Exact A*, 6 metric, stats, SVG), MovingAI manifests & Mục 1, 2.1, 4, 5.1, 6 & 7 phút & [Cả nhóm chốt] \\
+Huy & \texttt{ba\_star.py}, animation demo & Mục 3.3, TLTK, ghép PDF & 5 phút & [Cả nhóm chốt] \\
+Khang & \texttt{wavefront.py}, kiểm thử tích hợp, tái lập README & Mục 3.2 & 5 phút & [Cả nhóm chốt] \\
+Tấn & \texttt{stc.py}, mở rộng tối ưu cây khung & Mục 2.2, 3.1, 5.3 & 5 phút & [Cả nhóm chốt] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Khai báo sử dụng công cụ AI}
+Theo quy định Mục 5.4 của đề bài, nhóm khai báo việc sử dụng trợ lý lập trình AI (Codex / Antigravity / ChatGPT) trong phạm vi hỗ trợ xây dựng khung hạ tầng benchmark, bộ kiểm thử tự động, kiểm tra định dạng LaTeX và tra cứu tài liệu tham khảo. Mọi thuật toán, chứng minh lý thuyết và phân tích số liệu đều được thành viên phụ trách trực tiếp kiểm chứng, vận hành trên dữ liệu thực tế và trình bày giải thích trong video.
+
+\end{document}

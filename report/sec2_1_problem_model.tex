@@ -1,0 +1,63 @@
+% ============================================================================
+% Mục 2.1: Mô hình hóa bài toán (Phụ trách: Phi)
+% Yêu cầu rubric Mục 3.2 điểm 1 & Mục 3.1 (6 metric CCPP chuẩn).
+% ============================================================================
+
+\section{Mô hình bài toán và Độ khó tính toán}
+\label{sec:problem}
+
+\subsection{Định nghĩa hình thức}
+\label{sec:formulation}
+
+\paragraph{Đầu vào (Input).}
+Môi trường được biểu diễn bằng một lưới nhị phân hai chiều kích thước $H \times W$, gồm tập ô trống $F \subseteq \{0,\dots,H-1\} \times \{0,\dots,W-1\}$ (ký hiệu \texttt{.}) và tập ô vật cản (ký hiệu \texttt{\#}). Cho một ô xuất phát hợp lệ $s \in F$. Robot di chuyển theo 4 hướng chính:
+\[
+\mathcal{D} = \{d_0 = (-1,0),\; d_1 = (0,1),\; d_2 = (1,0),\; d_3 = (0,-1)\},
+\]
+tương ứng với Bắc, Đông, Nam và Tây. Hai ô $u, v \in F$ kề nhau nếu $v - u \in \mathcal{D}$. Gọi $G = (V, E)$ là đồ thị vô hướng cảm sinh trên thành phần liên thông chứa $s$, tức $V = \mathrm{Reach}(s) \subseteq F$ là tập toàn bộ ô trống có thể đi tới từ $s$, với kích thước bài toán $N = |V|$.
+
+\paragraph{Đầu ra và ràng buộc (Output \& Constraints).}
+Một lời giải hợp lệ là một hành trình khép kín (closed walk) $P = (v_0, v_1, \dots, v_L)$ thỏa mãn đồng thời bốn ràng buộc:
+\begin{enumerate}
+    \item $v_0 = s$ và $v_L = s$ (khởi hành và kết thúc tại cùng điểm $s$ để đồng nhất điều kiện biên với chu trình bao cây khung của STC);
+    \item $v_t \in F$ với mọi $t \in \{0, \dots, L\}$ (không va chạm vật cản và không vượt biên lưới);
+    \item $(v_{t-1}, v_t) \in E$ với mọi $t \in \{1, \dots, L\}$ (mỗi bước đi đúng một ô kề 4 hướng);
+    \item Nếu yêu cầu phủ hoàn chỉnh, tập ô duy nhất đi qua phải thỏa $\mathrm{Unique}(P) = \{v_0, \dots, v_{L-1}\} = V$.
+\end{enumerate}
+Với mỗi bước $t \in \{1,\dots,L\}$, ký hiệu hướng di chuyển là $h_t \in \{0,1,2,3\}$ sao cho $v_t - v_{t-1} = d_{h_t}$. Chi phí quay $90^\circ$ giữa hai bước liên tiếp được xác định bởi khoảng cách trên đồ thị vòng $C_4$:
+\[
+\tau(h_{t-1}, h_t) = \min\bigl((h_t - h_{t-1}) \bmod 4,\; (h_{t-1} - h_t) \bmod 4\bigr) \in \{0, 1, 2\},
+\]
+trong đó đi thẳng tính $0$, rẽ $90^\circ$ tính $1$, và quay đầu $180^\circ$ tính $2$ đơn vị quay $90^\circ$. Hướng ban đầu khi rời $s$ và hướng cuối cùng khi trở về $s$ đều được để tự do (không tính phạt quay tại thời điểm $t = 1$).
+
+\paragraph{Sáu chỉ số đánh giá chuẩn (Metrics).}
+Bám sát khung đánh giá CCPP cho một robot, mỗi lời giải hợp lệ $P$ được đo theo 6 chỉ số sau (trên bộ đo thống nhất \texttt{ccpp/evaluate.py}):
+\begin{enumerate}
+    \item \textbf{Độ phủ (\emph{Coverage}):}
+    \[
+    \mathrm{Cov}(P) = \frac{|\mathrm{Unique}(P)|}{N} \times 100\%, \quad \text{với } \mathrm{Unique}(P) = \{v_0,\dots,v_{L-1}\} \text{ (nếu } L \ge 1\text{)}.
+    \]
+    \item \textbf{Độ dài đường đi:} $L(P) = |P| - 1$ (tổng số bước di chuyển).
+    \item \textbf{Số đơn vị quay $90^\circ$:} $T_{90}(P) = \sum_{t=2}^{L} \tau(h_{t-1}, h_t)$.
+    \item \textbf{Tỷ lệ đi lặp (\emph{Overlap}):} bỏ qua bản ghi đóng chu trình $v_L = s$,
+    \[
+    \mathrm{Ov}(P) = \frac{L - |\mathrm{Unique}(P)|}{L} \times 100\% \quad (\text{nếu } L \ge 1,\; \text{ngược lại } 0\%).
+    \]
+    \item \textbf{Thời gian hoàn thành và năng lượng thực thi:} mô hình động học tuyến tính tách biệt chi phí tịnh tiến và chi phí xoay:
+    \[
+    T_{\text{exec}}(P) = L(P)\,t_{\text{move}} + T_{90}(P)\,t_{\text{turn}}, \qquad
+    E(P) = L(P)\,e_{\text{move}} + T_{90}(P)\,e_{\text{turn}},
+    \]
+    với tham số mặc định $t_{\text{move}} = 1{,}0\,\text{s/ô}$, $t_{\text{turn}} = 1{,}0\,\text{s/lượt }90^\circ$, $e_{\text{move}} = 1{,}0\,\text{J/ô}$ và $e_{\text{turn}} = 1{,}5\,\text{J/lượt }90^\circ$ (phản ánh tổn hao hãm--xoay--tăng tốc lớn hơn đi thẳng).
+    \item \textbf{Thời gian tính và bộ nhớ đỉnh:} thời gian chạy thuật toán $t_{\text{cpu}}$ (đo bằng \texttt{perf\_counter\_ns} trước bước kiểm định) và bộ nhớ đỉnh trên heap Python (\texttt{tracemalloc}, đo ở một lượt tách riêng để không làm nhiễu $t_{\text{cpu}}$).
+\end{enumerate}
+
+\paragraph{Hàm mục tiêu và quy ước so sánh công bằng.}
+Để định lượng sự đánh đổi giữa độ dài và số lần quay, chúng tôi định nghĩa hàm chi phí tổng hợp theo trọng số quay $\lambda \ge 0$:
+\begin{equation}
+\label{eq:objective}
+J_\lambda(P) = L(P) + \lambda\,T_{90}(P).
+\end{equation}
+Về mặt vật lý, $\lambda = t_{\text{turn}} / t_{\text{move}}$ (tương ứng $e_{\text{turn}} / e_{\text{move}}$) đo mức độ đắt đỏ của một lần quay $90^\circ$ so với một bước đi thẳng; khi $\lambda = 1$, $J_1(P)$ trùng với $T_{\text{exec}}(P)$ theo tham số mặc định. Bài toán tối ưu yêu cầu tìm tour khép kín phủ đủ $P^*$ cực tiểu hóa $J_\lambda(P)$. Khi so sánh chất lượng đường đi ($L, T_{90}, \mathrm{Ov}, T_{\text{exec}}, E, J_\lambda$), các thuật toán chỉ được đối chiếu trên cùng tập bản đồ mà \emph{tất cả} đều đạt $\mathrm{Cov}(P) = 100\%$; riêng độ phủ và số ca phủ thiếu được báo cáo trên toàn bộ tập thử nghiệm.
+
+% [Mục 2.2: Độ khó và ý tưởng xấp xỉ (Arkin et al. 2000) — Phụ trách: Tấn]

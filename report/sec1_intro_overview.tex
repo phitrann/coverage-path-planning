@@ -1,0 +1,58 @@
+% ============================================================================
+% Mục 1: Giới thiệu & Tổng quan (Phụ trách: Phi)
+% Yêu cầu rubric: 10% Tổng quan & hiểu bài toán (hệ thống hóa hướng tiếp cận,
+% so sánh có phản biện).
+% ============================================================================
+
+\section{Giới thiệu và Tổng quan bài toán}
+\label{sec:intro}
+
+\subsection{Bối cảnh và câu hỏi nghiên cứu}
+Bài toán \emph{Complete Coverage Path Planning} (CCPP) yêu cầu tìm một quỹ đạo cho robot đi qua toàn bộ không gian tự do có thể tiếp cận trong môi trường mà không va chạm vật cản~\cite{galceran2013survey}. Bài toán xuất hiện trực tiếp trong nhiều ứng dụng thực tế như robot hút bụi trong nhà, phun thuốc nông nghiệp, rà phá vật liệu nổ, kiểm tra bề mặt công nghiệp và cắt gọt cơ khí (\emph{milling}). Trong các hệ thống robot di động trên lưới 2D, việc chỉ tối thiểu hóa độ dài đường đi $L$ không đủ để tối ưu hiệu năng vận hành: mỗi lần đổi hướng $90^\circ$ hoặc quay đầu $180^\circ$ đòi hỏi robot giảm tốc, xoay tại chỗ rồi tăng tốc lại, làm tăng đáng kể thời gian hoàn thành nhiệm vụ và tiêu thụ năng lượng~\cite{lu2023tmstc}. Do đó, \textbf{giảm số lần quay} mà vẫn bảo toàn độ phủ $100\%$ và kiểm soát tỷ lệ đi lặp (\emph{overlap}) là bài toán đánh đổi cốt lõi của CCPP trên lưới.
+
+Báo cáo này tập trung vào \textbf{Grid-based CCPP} cho một robot với ba thuật toán tiêu biểu: \emph{Spanning Tree Coverage} (STC)~\cite{gabriely2001spanning}, \emph{Wavefront}~\cite{zelinsky1993planning} và \emph{Boustrophedon--A*} (BA*)~\cite{viet2013ba}, cùng hướng mở rộng tối ưu cây khung để giảm số lần quay theo tinh thần TMSTC*~\cite{lu2023tmstc}. Câu hỏi nghiên cứu xuyên suốt của nhóm là:
+\begin{quote}
+\emph{Trên bản đồ phòng (\texttt{room}) và mê cung (\texttt{maze}) ở nhiều độ phân giải khác nhau, khi cùng đạt $100\%$ coverage, giữa STC, Wavefront và BA* thuật toán nào tạo ít lượt quay hơn, đánh đổi bao nhiêu về độ dài đường đi, overlap, năng lượng và thời gian tính, đồng thời chênh lệch so với lời giải tối ưu toàn cục trên các lưới nhỏ là bao nhiêu?}
+\end{quote}
+Với những bản đồ chứa cửa hẹp rộng một ô hoặc khối $2\times 2$ bị vật cản chiếm một phần, chúng tôi báo cáo tách biệt độ phủ để làm rõ giới hạn cấu trúc của từng thuật toán thay vì gộp chung vào thống kê của các lời giải hoàn chỉnh.
+
+\subsection{Tổng quan và so sánh có phản biện các hướng tiếp cận CCPP}
+Theo khảo sát của Galceran và Carreras~\cite{galceran2013survey}, các phương pháp CCPP có thể phân thành ba nhánh chính dựa trên cách biểu diễn không gian và giả định về tri thức bản đồ:
+
+\begin{enumerate}
+    \item \textbf{Phân rã ô đa giác (Cellular Decomposition \& GTSP):} Đại diện tiêu biểu là phân rã \emph{Boustrophedon}~\cite{choset2000coverage}, chia vùng đa giác thành các ô đơn điệu có thể quét \emph{zig-zag} rồi nối thứ tự các ô bằng bài toán TSP/GTSP. Hướng mở rộng E-GTSP của Bähnemann và cộng sự~\cite{bahnemann2019revisiting} tối ưu đồng thời hướng quét và thứ tự thăm, giúp giảm đáng kể chi phí so với quét một hướng cố định. Tuy nhiên, nhánh này phụ thuộc vào biểu diễn đa giác hình học sạch, xử lý khó trên bản đồ lưới dày đặc vật cản hoặc mê cung nhiều ngóc ngách, và bài toán quy dẫn GTSP là NP-hard.
+    \item \textbf{CCPP dựa trên lưới đã biết (Offline Grid-based CCPP):} Môi trường được rời rạc hóa thành lưới ô vuông kích thước bằng dấu chân robot.
+    \begin{itemize}
+        \item \emph{STC}~\cite{gabriely2001spanning} gom lưới thành các siêu ô (block) $2\times 2$, dựng cây khung trên đồ thị siêu ô rồi cho robot bám theo chu trình bao quanh cây khung. Trong miền gồm toàn các siêu ô hoàn toàn tự do, STC chạy tuyến tính $O(N)$ và phủ mỗi ô đúng một lần ($0\%$ overlap). Điểm yếu nghiêm trọng của STC là bỏ sót ô khi siêu ô $2\times 2$ bị chiếm một phần (ví dụ cửa rộng 1 ô), và cấu trúc cây khung mặc định (DFS/BFS) không tối ưu số lần quay; các công trình gần đây như TMSTC*~\cite{lu2023tmstc} giải quyết bằng cách định trọng số nhánh cây khung để cực tiểu hóa số lượt rẽ.
+        \item \emph{Wavefront}~\cite{zelinsky1993planning} lan truyền trường khoảng cách bằng BFS từ ô đích/xuất phát và chọn bước tiếp theo theo quy tắc leo dốc có ưu tiên hướng. Thuật toán dễ cài đặt, xử lý được hành lang rộng 1 ô và không yêu cầu cấu trúc block $2\times 2$, nhưng dễ rơi vào ngõ cụt cục bộ làm tăng bước quay lại (\emph{backtracking}) và overlap trên mê cung phức tạp.
+        \item \emph{BA*}~\cite{viet2013ba} kết hợp quét boustrophedon (ưu tiên đi thẳng dài để giảm lượt quay) với tìm kiếm A* để nối từ điểm chết sang ô chưa phủ gần nhất. Trên bản đồ phòng mở rộng, chuyển động quét thẳng giúp giảm lượt quay rõ rệt; ngược lại, trong mê cung nhiều nhánh ngắn, tần suất gọi A* tăng khiến chi phí tính toán và độ dài đoạn nối không phủ mới tăng lên.
+    \end{itemize}
+    \item \textbf{CCPP trực tuyến trong môi trường chưa biết (Online CCPP):} Bao gồm Online STC~\cite{gabriely2003competitive} và biến thể gốc của BA*~\cite{viet2013ba} khi robot vừa quét cảm biến vừa cập nhật bản đồ. Các phương pháp trực tuyến đánh giá hiệu quả qua tỉ số cạnh tranh (\emph{competitive ratio}) so với lời giải ngoại tuyến, song trong khuôn khổ đề tài này chúng tôi chuyển BA* về cùng giả định lưới tĩnh đã biết để đối chiếu công bằng trên cùng đầu vào với STC và Wavefront.
+\end{enumerate}
+
+Bảng~\ref{tab:ccpp-comparison} tổng hợp so sánh có phản biện giữa các hướng tiếp cận chính.
+
+\begin{table}[htbp]
+\centering
+\caption{So sánh có phản biện các hướng tiếp cận CCPP tiêu biểu.}
+\label{tab:ccpp-comparison}
+\footnotesize
+\begin{tabular}{p{2.3cm} p{2.1cm} p{2.3cm} p{2.8cm} p{3.2cm}}
+\toprule
+\textbf{Phương pháp} & \textbf{Biểu diễn} & \textbf{Đảm bảo phủ} & \textbf{Cơ chế xử lý lượt quay} & \textbf{Hạn chế chính} \\
+\midrule
+Boustrophedon + GTSP~\cite{choset2000coverage,bahnemann2019revisiting} & Đa giác 2D có lỗ & Đầy đủ trên đa giác & Tối ưu hướng quét theo ô (rotating calipers / E-GTSP) & Nhạy cảm với hình học phức tạp; bài toán nối ô GTSP là NP-hard. \\
+\addlinespace
+STC~\cite{gabriely2001spanning} & Lưới thô $2\times 2$ & Đúng 1 lần trên miền siêu ô tự do & Phụ thuộc gián tiếp vào hình dạng cây khung & Bỏ sót ô ở siêu ô bị chiếm một phần (cửa rộng 1 ô); DFS tạo nhiều rẽ thừa. \\
+\addlinespace
+Wavefront~\cite{zelinsky1993planning} & Lưới mịn 4 hướng & Đầy đủ trên mọi thành phần liên thông & Không tối ưu toàn cục; phụ thuộc thứ tự ưu tiên hướng & Dễ kẹt cục bộ ở mê cung, sinh overlap và bước thoát ngõ cụt. \\
+\addlinespace
+BA*~\cite{viet2013ba} & Lưới mịn 4 hướng & Đầy đủ (nối bằng A*) & Quét đường thẳng boustrophedon giảm rẽ trong vùng mở & Chi phí gọi A* và độ dài đường nối tăng mạnh trong mê cung vụn. \\
+\addlinespace
+TMSTC* / tối ưu cây khung~\cite{lu2023tmstc} & Lưới thô $2\times 2$ & Như STC & Trực tiếp cực tiểu hóa nhánh/lượt quay của cây khung & Vẫn kế thừa ràng buộc siêu ô $2\times 2$; tăng thời gian dựng cây khung. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Phạm vi và bố cục báo cáo}
+Phần còn lại của báo cáo được tổ chức như sau: Mục~2 trình bày mô hình hóa hình thức, 6 chỉ số đánh giá chuẩn và độ khó tính toán của bài toán milling/lawn mowing; Mục~3 phân tích chi tiết thuật toán STC, Wavefront và BA* theo cấu trúc thống nhất (ý tưởng, mã giả, tính đúng và độ phức tạp); Mục~4 mô tả thiết kế thực nghiệm trên tập MovingAI, quy chuẩn thống kê và thuật toán tìm nghiệm tối ưu chính xác \emph{Exact A* Solver} kèm chứng minh tính khả chấp; Mục~5 báo cáo kết quả thực nghiệm, optimality gap, kiểm định phi tham số và phần mở rộng tối ưu cây khung; Mục~6 tổng kết và nêu giới hạn.

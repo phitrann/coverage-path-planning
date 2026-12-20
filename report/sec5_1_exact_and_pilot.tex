@@ -1,0 +1,90 @@
+% ============================================================================
+% Mục 5.1: Kết quả kiểm chứng Exact A* & Khung kết quả so sánh (Phụ trách: Phi)
+% Ghi chú: Các số liệu Exact A* vs Dijkstra và DFS baseline dưới đây là số liệu
+% ĐÃ CHẠY THỰC TẾ trên Python 3.12.14 (commit 056d255). Các bảng so sánh
+% STC / Wavefront / BA* được gắn thẻ [CHỜ GHÉP 3 THUẬT TOÁN] để điền sau T11.
+% ============================================================================
+
+\section{Kết quả thực nghiệm và Thảo luận}
+\label{sec:results}
+
+\subsection{Kiểm chứng Exact A* Solver và Optimality Gap trên lưới nhỏ}
+\label{sec:exact-results}
+
+Trước khi đánh giá ba thuật toán chính, chúng tôi kiểm chứng độ chính xác và hiệu quả cắt tỉa của Exact A* Solver (Mục~\ref{sec:exact-astar}) trên toàn bộ tập \texttt{manifests/tiny\_exact.json} với $\lambda = 1$ (bên cạnh kiểm thử tự động đối chiếu cạn trên tất cả $32$ cấu hình lưới $2\times 3$ và mọi $\lambda \in \{0, 1, 2, 5\}$ trong \texttt{tests/test\_ccpp.py}).
+
+\begin{itemize}
+    \item \textbf{Kiểm chứng tính tay trên lưới $2\times 2$ (\texttt{square-4}):} tour khép kín tối ưu đi vòng quanh $4$ ô mất $4$ bước và $3$ lượt quay $90^\circ$ (hướng đầu tự do), cho $J_1^* = 4 + 1\cdot 3 = 7$. Thuật toán tham chiếu DFS đi $6$ bước và $6$ đơn vị quay ($J_1 = 12$), tương ứng \emph{optimality gap} $71{,}4\%$.
+    \item \textbf{Kiểm chứng tính tay trên lưới $4\times 4$ (\texttt{square-16}):} tồn tại chu trình Hamilton độ dài $L^* = 16$ với ít nhất $7$ lượt quay $90^\circ$ (8 góc trên đa giác trực giao khép kín trừ $1$ góc tự do tại điểm xuất phát), cho $J_1^* = 16 + 7 = 23$. Exact A* tìm ra đúng $J_1^* = 23$ sau chỉ \textbf{142 trạng thái mở rộng} trong \textbf{2,66\,ms} trên không gian trạng thái $4 \times 16 \times 2^{16} \approx 4{,}19 \times 10^6$ trạng thái.
+\end{itemize}
+
+Bảng~\ref{tab:exact-ablation} trình bày đối chứng trực tiếp giữa Exact A* và Dijkstra thuần ($h \equiv 0$) đo thực tế trên \texttt{Python 3.12.14} (trên các ca $N \le 12$ chạy song song bằng \texttt{-{}-exact-method both}, cùng kết quả $N = 14, 16$ của A*).
+
+\begin{table}[htbp]
+\centering
+\caption{Đối chứng Exact A* và Dijkstra ($h \equiv 0$) trên \texttt{manifests/tiny\_exact.json} ($\lambda = 1$, Python 3.12.14).}
+\label{tab:exact-ablation}
+\footnotesize
+\begin{tabular}{l r r r r r r r}
+\toprule
+\textbf{Bản đồ} & $N$ & $J_1^*$ & \textbf{Node A*} & \textbf{Node Dijk.} & \textbf{Giảm node} & \textbf{A* (ms)} & \textbf{Dijk. (ms)} \\
+\midrule
+\texttt{corridor-3}      & 3  & 6  & 5   & 6     & 1,20$\times$  & 0,15 & 0,02 \\
+\texttt{square-4}        & 4  & 7  & 5   & 14    & 2,80$\times$  & 0,08 & 0,03 \\
+\texttt{rect-6}          & 6  & 9  & 7   & 42    & 6,00$\times$  & 0,11 & 0,07 \\
+\texttt{dead-end-T-8}    & 8  & 20 & 22  & 104   & 4,73$\times$  & 0,16 & 0,12 \\
+\texttt{room-9}          & 9  & 16 & 41  & 740   & 18,05$\times$ & 0,43 & 1,12 \\
+\texttt{narrow-door-9}   & 9  & 19 & 25  & 224   & 8,96$\times$  & 0,25 & 0,27 \\
+\texttt{rect-12}         & 12 & 19 & 67  & 4.026 & 60,09$\times$ & 0,90 & 7,19 \\
+\texttt{L-room-12}       & 12 & 17 & 17  & 1.609 & 94,65$\times$ & 0,34 & 2,39 \\
+\texttt{pillar-room-14}  & 14 & 25 & 170 & ---   & ---           & 1,58 & ---  \\
+\texttt{square-16}       & 16 & 23 & 142 & ---   & ---           & 2,66 & ---  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Kết quả cho thấy trên mọi ca kiểm chứng ($N \le 12$), A* luôn cho cùng nghiệm $J_1^*$ với Dijkstra (xác nhận thực nghiệm tính khả chấp), đồng thời mức cắt tỉa tăng mạnh theo $N$: từ $2{,}8\times$ trên lưới $2\times 2$ lên \textbf{60,09$\times$} trên \texttt{rect-12} (nhanh hơn $7{,}98\times$) và \textbf{94,65$\times$} trên \texttt{L-room-12} (nhanh hơn $6{,}98\times$). Trên các lưới rất nhỏ ($N \le 6$), chi phí tính trước $\mathrm{MST}(U)$ khiến thời gian tuyệt đối của A* nhỉnh hơn Dijkstra không đáng kể ($\sim 0{,}1\,\text{ms}$), nhưng ngay từ $N \ge 9$ A* vượt trội cả về số node mở rộng lẫn thời gian chạy.
+
+\subsection{So sánh STC, Wavefront và BA* trên tập MovingAI}
+\label{sec:benchmark-results}
+
+Trên pipeline đã kiểm chứng với tập báo cáo 30 ca MovingAI (\texttt{manifests/report.json}, $90$ lượt chạy tham chiếu DFS đạt $90/90$ phủ đủ), hồi quy tuyến tính log--log giữa số ô tới được $N$ và median runtime cho hệ số góc thực nghiệm $b = 1{,}0306$ ($R^2 = 0{,}9976$) trên họ \texttt{room} và $b = 1{,}0402$ ($R^2 = 0{,}9997$) trên họ \texttt{maze}, khớp chặt với độ phức tạp lý thuyết $O(N)$ và xác nhận độ tin cậy của bộ đo runtime.
+
+% ----------------------------------------------------------------------------
+% [CHỜ GHÉP 3 THUẬT TOÁN — ĐIỀN SAU KHI CHẠY T11 (23/12/2026)]
+% Lệnh sinh dữ liệu:
+%   python3 -m ccpp.run --cases manifests/report.json --out out/report --repeats 5 \
+%     --planner STC=stc:plan --planner Wavefront=wavefront:plan --planner 'BA*=ba_star:plan' --save-paths
+%   python3 -m ccpp.analyze out/report/summary.csv --out out/report/analysis
+%   python3 -m ccpp.plot_runtime out/report/summary.csv out/report/runtime.svg
+%   python3 -m ccpp.run --cases manifests/partial_block.json --out out/partial --repeats 3 \
+%     --planner STC=stc:plan --planner Wavefront=wavefront:plan --planner 'BA*=ba_star:plan' --save-paths
+% ----------------------------------------------------------------------------
+
+\begin{table}[htbp]
+\centering
+\caption{[CHỜ ĐIỀN T11] Tổng hợp 6 metric CCPP (median $\pm$ IQR) trên 30 ca MovingAI (\texttt{report.json}).}
+\label{tab:main-benchmark}
+\footnotesize
+\begin{tabular}{l l r r r r r r r}
+\toprule
+\textbf{Họ map} & \textbf{Thuật toán} & \textbf{Cov (\%)} & \textbf{Độ dài $L$} & \textbf{Quay $T_{90}$} & \textbf{Ov (\%)} & \textbf{$T_{\text{exec}}$ (s)} & \textbf{$E$ (J)} & \textbf{Time (ms)} \\
+\midrule
+\texttt{room} & STC       & -- & -- & -- & -- & -- & -- & -- \\
+\texttt{room} & Wavefront & -- & -- & -- & -- & -- & -- & -- \\
+\texttt{room} & BA*       & -- & -- & -- & -- & -- & -- & -- \\
+\midrule
+\texttt{maze} & STC       & -- & -- & -- & -- & -- & -- & -- \\
+\texttt{maze} & Wavefront & -- & -- & -- & -- & -- & -- & -- \\
+\texttt{maze} & BA*       & -- & -- & -- & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Các phân tích sẽ bổ sung ngay sau khi có số liệu T11:}
+\begin{enumerate}
+    \item \textbf{Kiểm định Wilcoxon signed-rank} (\texttt{stats\_wilcoxon.csv}): báo cáo $p$-value và effect size $r$ cho từng cặp thuật toán trên tập ca phủ đủ $100\%$ theo từng metric.
+    \item \textbf{Phân tích độ nhạy theo $\lambda$} (\texttt{sensitivity\_lambda.csv}, \texttt{crossovers.csv}): chỉ ra ngưỡng $\lambda^*$ nơi thứ hạng chi phí $J_\lambda$ đảo chiều giữa phương pháp có đường ngắn hơn và phương pháp quay ít hơn.
+    \item \textbf{So sánh phủ thiếu trên \texttt{partial\_block.json}:} định lượng chênh lệch độ phủ của STC ($0\%$--$88{,}8\%$) so với Wavefront và BA* ($100\%$) kèm hình SVG sinh từ \texttt{ccpp/plot\_paths.py}.
+    \item \textbf{Đồ thị runtime log--log, bộ nhớ đỉnh (\texttt{peak\_memory\_kb}) và \texttt{cProfile}:} đối chiếu hệ số góc thực nghiệm $b$ với cận lý thuyết và đối chiếu xu hướng giảm lượt quay với kết quả báo cáo trong Viet et al.~\cite{viet2013ba} và TMSTC*~\cite{lu2023tmstc}.
+\end{enumerate}
