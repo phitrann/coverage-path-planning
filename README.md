@@ -23,8 +23,8 @@ python3 -m ccpp.plot_paths out/pilot/paths.json --case narrow-door-9 --out out/p
 |---|---|---|
 | Huy | `ba_star.py` | BA* và demo |
 | Khang | `wavefront.py` | Wavefront và đối chiếu phép đo |
-| Tấn | `stc.py` | STC và biến thể giảm số lần quay (hướng mở rộng TMSTC* / đổi cạnh) |
-| Phi | `ccpp/` | Runner, exact A* solver, thiết kế thực nghiệm, phân tích thống kê và tổng hợp |
+| Tấn | `stc.py` | STC |
+| Phi | `ccpp/`, `stc_turns.py` | STC giảm số lần quay (đổi cạnh cây khung), runner, exact A* solver, thiết kế thực nghiệm, phân tích thống kê và tổng hợp |
 
 Từ thư mục gốc, mỗi module cung cấp hàm `plan(grid, start)`:
 - `grid.rows` là `tuple[str, ...]` gồm `.` (trống) và `#` (vật cản); `grid.neighbors(cell)` trả các ô kề 4 hướng đi được.
@@ -52,6 +52,15 @@ python3 -m ccpp.plot_runtime out/report/summary.csv out/report/runtime.svg
 
 Chạy riêng từng module ngay khi có bằng một cờ `--planner`. Nếu thuật toán có yếu tố ngẫu nhiên (như STC đổi cạnh ngẫu nhiên / GA), dùng `--repeats 30` (theo quy chuẩn thực nghiệm) và chỉ dùng `random` chuẩn của Python (runner tự đặt seed theo từng lần chạy).
 
+### Ablation giảm số lần quay của STC
+
+`stc_turns.py` có các biến thể `plan_dfs`, `plan_dfs_x1`, `plan_dfs_x5`, `plan_dfs_x20`, `plan_line`, `plan_line_x5`, `plan_line_x20` (`xK` = K lần thử đổi cạnh trên mỗi siêu ô). Biến thể có đổi cạnh là ngẫu nhiên nên chạy 30 lần:
+
+```sh
+python3 -m ccpp.run --cases manifests/report.json --out out/t10/line_x20 --repeats 30 \
+  --no-memory --exact-method none --planner line_x20=stc_turns:plan_line_x20
+```
+
 ## Bộ dữ liệu MovingAI và 4 manifest đi kèm
 
 Tất cả `.map` trong `data/movingai/` là bản đồ gốc chưa chỉnh sửa từ Moving AI Lab (chi tiết nguồn và SHA-256 trong `data/movingai/PROVENANCE.md`). Tập chỉnh tham số (`*_001.map`, `*-1.map`) tách hoàn toàn khỏi tập báo cáo (`*_000.map`, `*-0.map`):
@@ -61,7 +70,7 @@ Tất cả `.map` trong `data/movingai/` là bản đồ gốc chưa chỉnh s�
 | `manifests/tiny_exact.json` | 10 (`3–16` ô) | Đo optimality gap và so sánh số node mở rộng **A* vs Dijkstra** (`--exact-method both`) |
 | `manifests/tuning.json` | 6 (`32, 64, 128`) | Tập chỉnh tham số độc lập (`8room_001`, `16room_001`, `maze512-1-1`, `maze512-2-1`) |
 | `manifests/report.json` | 30 (`32, 64, 128`, 5 `room` + 5 `maze`/mức) | Tập báo cáo chính, tinh chỉnh `2×2` bảo toàn cấu trúc MovingAI để STC/Wavefront/BA* cùng phủ 100% |
-| `manifests/partial_block.json` | 6 (`32, 64` cắt thô) | Tập stress-test cửa 1 ô / hành lang hẹp minh họa ô bị bỏ sót của STC (0%–88,8%) |
+| `manifests/partial_block.json` | 6 (`32, 64` cắt thô) | Tập stress-test cửa 1 ô / hành lang hẹp minh họa ô bị bỏ sót của STC (cận trên độ phủ 0%–88,8%, tính từ bản đồ) |
 
 ### Chạy đối chứng Exact A* vs Dijkstra trên `tiny_exact.json`
 
