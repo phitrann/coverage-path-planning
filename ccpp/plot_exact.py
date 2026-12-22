@@ -64,7 +64,6 @@ def render_exact_svg(
         cx = left + 44 + idx * group_w
         astar_exp = int(row["exact_expanded"])
         dijk_exp = int(row["dijkstra_expanded"]) if row.get("dijkstra_expanded") else None
-        red = row.get("expansion_reduction_x")
 
         # Exact A* bar
         ay = py(astar_exp)
@@ -88,12 +87,11 @@ def render_exact_svg(
                 f'<text x="{cx + bar_w / 2 + 2:.1f}" y="{dy - 5:.2f}" text-anchor="middle" '
                 f'font-size="10" fill="#475569">{dijk_exp:,}</text>'
             )
-            if red:
-                badge_y = min(ay, dy) - 20
-                parts.append(
-                    f'<text x="{cx:.1f}" y="{max(top, badge_y):.2f}" text-anchor="middle" '
-                    f'font-size="10" font-weight="700" fill="#B45309">giảm {float(red):.1f}×</text>'
-                )
+            badge_y = min(ay, dy) - 20
+            parts.append(
+                f'<text x="{cx:.1f}" y="{max(top, badge_y):.2f}" text-anchor="middle" '
+                f'font-size="10" font-weight="700" fill="#B45309">giảm {dijk_exp / astar_exp:.1f}×</text>'
+            )
 
         label = f"{row['case']}"
         sub = f"N={row['reachable_cells']}"
