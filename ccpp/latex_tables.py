@@ -56,6 +56,7 @@ def render_main_benchmark_table(summary_csv: Path) -> str:
         r"\caption{Tổng hợp 6 metric CCPP (median $\pm$ IQR trên tập ca phủ đủ $100\%$ chung) và bộ nhớ đỉnh.}",
         r"\label{tab:main-benchmark-auto}",
         r"\scriptsize",
+        r"\resizebox{\textwidth}{!}{%",
         r"\begin{tabular}{l l c r r r r r r r}",
         r"\toprule",
         r"\textbf{Họ} & \textbf{Thuật toán} & \textbf{Đủ} & \textbf{Cov (\%)} & \textbf{Độ dài $L$} & \textbf{Quay $T_{90}$} & \textbf{Ov (\%)} & \textbf{$T_{\text{exec}}$ (s)} & \textbf{Time (ms)} & \textbf{Mem (KB)} \\",
@@ -89,7 +90,7 @@ def render_main_benchmark_table(summary_csv: Path) -> str:
         if fam_idx < len(families) - 1:
             lines.append(r"\midrule")
 
-    lines.extend([r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
+    lines.extend([r"\bottomrule", r"\end{tabular}}", r"\end{table}", ""])
     return "\n".join(lines)
 
 
@@ -188,7 +189,7 @@ def render_exact_gap_table(summary_csv: Path) -> str:
     lines = [
         r"\begin{table}[htbp]",
         r"\centering",
-        r"\caption{Optimality gap (\\%) so với nghiệm tối ưu $J_1^*$ của Exact A* trên \texttt{tiny\_exact.json}.}",
+        r"\caption{Optimality gap (\%) so với nghiệm tối ưu $J_1^*$ của Exact A* trên \texttt{tiny\_exact.json}.}",
         r"\label{tab:exact-gap-auto}",
         r"\footnotesize",
         f"\\begin{{tabular}}{{{col_spec.strip()}}}",

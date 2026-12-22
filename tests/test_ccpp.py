@@ -265,6 +265,8 @@ class CoverageTests(unittest.TestCase):
             self.assertIn(r"\begin{table}", render_wilcoxon_table(wil_path))
             self.assertIn(r"\begin{table}", render_partial_block_table(csv_path))
             self.assertIn(r"\begin{table}", render_exact_gap_table(csv_path))
+            # Hai dấu gạch chéo trước % thành xuống dòng + comment, nuốt mất dấu } của caption.
+            self.assertNotIn(r"\\%", render_exact_gap_table(csv_path))
 
     def test_bundled_movingai_manifests_load_and_have_disjoint_splits(self):
         manifests = REPO_ROOT / "manifests"

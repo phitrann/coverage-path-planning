@@ -99,6 +99,6 @@ Trên pipeline đã kiểm chứng với tập báo cáo 30 ca MovingAI (\texttt
 \begin{enumerate}
     \item \textbf{Kiểm định Wilcoxon signed-rank} (\texttt{stats\_wilcoxon.csv}): báo cáo $p$-value và effect size $r$ cho từng cặp thuật toán trên tập ca phủ đủ $100\%$ theo từng metric.
     \item \textbf{Phân tích độ nhạy theo $\lambda$} (\texttt{sensitivity\_lambda.csv}, \texttt{crossovers.csv}): chỉ ra ngưỡng $\lambda^*$ nơi thứ hạng chi phí $J_\lambda$ đảo chiều giữa phương pháp có đường ngắn hơn và phương pháp quay ít hơn.
-    \item \textbf{So sánh phủ thiếu trên \texttt{partial\_block.json}:} định lượng chênh lệch độ phủ của STC ($0\%$--$88{,}8\%$) so với Wavefront và BA* ($100\%$) kèm hình SVG sinh từ \texttt{ccpp/plot\_paths.py}.
+    \item \textbf{So sánh phủ thiếu trên \texttt{partial\_block.json}:} định lượng chênh lệch độ phủ của STC (cận trên suy từ các siêu ô $2\times 2$ trống: $0\%$--$88{,}8\%$) so với Wavefront và BA* ($100\%$) kèm hình SVG sinh từ \texttt{ccpp/plot\_paths.py}.
     \item \textbf{Đồ thị runtime log--log, bộ nhớ đỉnh (\texttt{peak\_memory\_kb}) và \texttt{cProfile}:} đối chiếu hệ số góc thực nghiệm $b$ với cận lý thuyết và đối chiếu xu hướng giảm lượt quay với kết quả báo cáo trong Viet et al.~\cite{viet2013ba} và TMSTC*~\cite{lu2023tmstc}.
 \end{enumerate}

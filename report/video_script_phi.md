@@ -35,7 +35,7 @@
 
 ### 3. Thiết kế thực nghiệm MovingAI (3:30 – 4:45)
 - Toàn bộ bản đồ lấy từ Moving AI Lab (Sturtevant 2012), lưu nguyên gốc kèm SHA-256 trong `data/movingai/PROVENANCE.md` và tách tuyệt đối nguồn: `*_001`/`*-1` chỉ dùng để chỉnh tham số (`tuning.json`), `*_000`/`*-0` dùng cho báo cáo (`report.json`, 30 ca cỡ 32–64–128).
-- Giải thích ngắn lý do có 2 bộ báo cáo: `report.json` tinh chỉnh $2\times 2$ bảo toàn cấu trúc phòng/mê cung để cả STC, Wavefront, BA* cùng đạt 100% coverage phục vụ kiểm định cặp **Wilcoxon signed-rank**; còn `partial_block.json` cắt thô giữ nguyên cửa 1 ô và hành lang hẹp để thấy rõ trường hợp STC chỉ phủ 0%–88,8% trong khi Wavefront và BA* vẫn phủ 100%.
+- Giải thích ngắn lý do có 2 bộ báo cáo: `report.json` tinh chỉnh $2\times 2$ bảo toàn cấu trúc phòng/mê cung để cả STC, Wavefront, BA* cùng đạt 100% coverage phục vụ kiểm định cặp **Wilcoxon signed-rank**; còn `partial_block.json` cắt thô giữ nguyên cửa 1 ô và hành lang hẹp để thấy rõ trường hợp STC chỉ phủ được tối đa 0%–88,8% tùy bản đồ (cận trên tính từ bản đồ; thay bằng số đo sau T11) trong khi Wavefront và BA* vẫn phủ 100%.
 - Nêu kỷ luật đo: tách lượt đo `tracemalloc` khỏi `perf_counter_ns()` để không nhiễu runtime, cố định seed, chạy $\ge 30$ lần với biến thể ngẫu nhiên và báo `median ± IQR`.
 
 ### 4. Kết quả, Trade-off & Kết luận (4:45 – 7:00)
