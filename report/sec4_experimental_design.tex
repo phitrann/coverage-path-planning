@@ -10,17 +10,18 @@
 \subsection{Tập bản đồ MovingAI và kỷ luật tách dữ liệu}
 Để bảo đảm tính chuẩn hóa và khả năng tái lập, chúng tôi sử dụng trực tiếp các bản đồ gốc định dạng \texttt{octile} thuộc hai họ \texttt{room} (\texttt{room-map.zip}) và \texttt{maze} (\texttt{maze-map.zip}) của Moving AI Lab~\cite{sturtevant2012benchmarks}. Toàn bộ 11 tệp \texttt{.map} gốc được lưu nguyên trạng trong thư mục \texttt{data/movingai/} kèm mã băm SHA-256 tại \texttt{data/movingai/PROVENANCE.md}.
 
-Một vấn đề thực nghiệm quan trọng là các bản đồ MovingAI gốc $512\times 512$ có tường dày $1$ ô và cửa rộng $1$ ô: nếu cắt thô trực tiếp, phần lớn siêu ô $2\times 2$ sẽ bị chiếm một phần khiến STC bị kẹt trong một phòng đơn lẻ (độ phủ giảm xuống $0\%$--$23\%$), không đủ ca phủ $100\%$ chung để kiểm định thống kê lượt quay giữa STC, Wavefront và BA*. Do đó, chúng tôi tổ chức thí nghiệm thành bốn manifest JSON tách bạch (Bảng~\ref{tab:manifests}):
+Một vấn đề thực nghiệm quan trọng là các bản đồ MovingAI gốc $512\times 512$ có tường dày $1$ ô và cửa rộng $1$ ô: nếu cắt thô trực tiếp, phần lớn siêu ô $2\times 2$ sẽ bị chiếm một phần khiến STC bị kẹt trong một phòng đơn lẻ (độ phủ giảm xuống $0\%$--$23\%$), không đủ ca phủ $100\%$ chung để kiểm định thống kê lượt quay giữa STC, Wavefront và BA*. Đề bài gợi ý hạ độ phân giải bản đồ, nhưng gộp mỗi khối $k\times k$ ô gốc thành một ô sẽ phá hỏng cấu trúc này. Với \texttt{8room\_000} và $k=4$, nếu coi khối có vật cản là bị chặn thì vùng trống vỡ thành $4084$ mảnh rời; nếu lấy theo đa số thì toàn bộ tường biến mất. Do đó, chúng tôi cắt vùng nhỏ thay vì gộp ô, và tổ chức thí nghiệm thành năm manifest JSON tách bạch (Bảng~\ref{tab:manifests}):
 \begin{itemize}
     \item \textbf{Tách tập chỉnh tham số và tập báo cáo:} \texttt{manifests/tuning.json} chỉ dùng các tệp nguồn hậu tố \texttt{\_001.map} và \texttt{-1.map}; \texttt{manifests/report.json} chỉ dùng các tệp \texttt{\_000.map} và \texttt{-0.map}, không trùng nguồn và không trùng vùng cắt.
-    \item \textbf{Tập báo cáo chính (\texttt{report.json}, 30 ca):} gồm $5$ bản đồ \texttt{room} và $5$ bản đồ \texttt{maze} ở mỗi độ phân giải $32\times 32$, $64\times 64$ và $128\times 128$. Mỗi vùng cắt MovingAI kích thước $(S/2)\times(S/2)$ được tinh chỉnh đều theo tỉ lệ $2\times 2$ (tương ứng mô hình lưới thô $2D$ của Gabriely và Rimon~\cite{gabriely2001spanning}), bảo toàn nguyên vẹn cấu trúc phòng/cửa và hành lang mê cung của MovingAI đồng thời bảo đảm $100\%$ thành phần liên thông lớn nhất thỏa mãn điều kiện siêu ô tự do cho STC.
+    \item \textbf{Tập báo cáo chính (\texttt{report.json}, 30 ca):} gồm $5$ bản đồ \texttt{room} và $5$ bản đồ \texttt{maze} ở mỗi độ phân giải $32\times 32$, $64\times 64$ và $128\times 128$. Mỗi vùng cắt MovingAI kích thước $(S/2)\times(S/2)$ được tinh chỉnh đều theo tỉ lệ $2\times 2$ (tương ứng mô hình lưới thô $2D$ của Gabriely và Rimon~\cite{gabriely2001spanning}), bảo toàn nguyên vẹn cấu trúc phòng/cửa và hành lang mê cung của MovingAI đồng thời bảo đảm $100\%$ thành phần liên thông lớn nhất thỏa mãn điều kiện siêu ô tự do cho STC. Cách dựng này có lợi cho STC, nên các so sánh với STC trên tập này chỉ có giá trị khi mọi siêu ô đều trống và luôn được trình bày kèm hai tập \texttt{partial\_block.json} và \texttt{unrefined.json}.
     \item \textbf{Tập kiểm chứng phủ thiếu (\texttt{partial\_block.json}, 6 ca):} cắt trực tiếp không tinh chỉnh từ \texttt{8room}, \texttt{16room}, \texttt{32room} và \texttt{maze512-\{1,4,8\}} ở kích thước $32\times 32$ và $64\times 64$ nhằm định lượng trực tiếp hiện tượng bỏ sót ô của STC (cận trên độ phủ STC trải đều từ $0{,}0\%$ đến $88{,}8\%$) so với Wavefront và BA*.
+    \item \textbf{Tập không tinh chỉnh (\texttt{unrefined.json}, 30 ca):} cùng góc cắt với tập báo cáo chính nhưng cắt thẳng $S\times S$ ô, không tinh chỉnh $2\times 2$. Hai vùng được dời để không chồng nhau. Điểm xuất phát nằm trong một siêu ô trống nếu vùng liên thông lớn nhất có siêu ô như vậy. Tập này kiểm tra kết luận có phụ thuộc cách dựng có lợi cho STC hay không.
     \item \textbf{Tập lưới nhỏ (\texttt{tiny\_exact.json}, 10 ca):} kích thước từ $3$ đến $16$ ô tới được, bao gồm hành lang thẳng, ô vuông $2\times 2$, $3\times 3$, $3\times 4$, $4\times 4$, phòng chữ L, hành lang chữ T có ngõ cụt và cửa hẹp rộng 1 ô (\texttt{narrow-door-9}), dùng để kiểm chứng bộ giải tối ưu và đo \emph{optimality gap}.
 \end{itemize}
 
 \begin{table}[htbp]
 \centering
-\caption{Cấu trúc bốn bộ manifest thực nghiệm trong kho mã nguồn \texttt{coverage-path-planning}.}
+\caption{Cấu trúc năm bộ manifest thực nghiệm trong kho mã nguồn \texttt{coverage-path-planning}.}
 \label{tab:manifests}
 \footnotesize
 \begin{tabular}{l c p{3.6cm} p{5.2cm}}
@@ -31,12 +32,13 @@ Một vấn đề thực nghiệm quan trọng là các bản đồ MovingAI g�
 \texttt{tuning.json} & 6 & \texttt{8room\_001}, \texttt{16room\_001}, \texttt{maze512-\{1,2\}-1} & Chỉnh tham số và kiểm thử tách biệt tập báo cáo ($32, 64, 128$). \\
 \texttt{report.json} & 30 & \texttt{\{8,16,32\}room\_000}, \texttt{maze512-\{1,2\}-0} & Tập báo cáo chính ($5$ \texttt{room} + $5$ \texttt{maze} $\times 3$ độ phân giải, tinh chỉnh $2\times 2$). \\
 \texttt{partial\_block.json} & 6 & \texttt{\{8,16,32\}room\_000}, \texttt{maze512-\{1,4,8\}-0} & Cắt thô (cửa 1 ô / hành lang hẹp) kiểm chứng thất bại phủ thiếu của STC. \\
+\texttt{unrefined.json} & 30 & \texttt{\{8,16,32\}room\_000}, \texttt{maze512-\{1,2\}-0} & Như tập báo cáo chính nhưng không tinh chỉnh $2\times 2$. \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Quy chuẩn đo đạc, thống kê và tái lập}
-Toàn bộ khung thực nghiệm được cài đặt thuần bằng thư viện chuẩn \textbf{Python 3.10+} (kiểm chứng trên \texttt{Python 3.12.14}, macOS arm64; cấu hình phần cứng và phiên bản Python được ghi tự động vào \texttt{environment.json}). Mọi thuật toán tuân theo cùng giao diện \texttt{plan(grid, start) -> path} và dùng chung điểm xuất phát \texttt{start} cố định trong manifest.
+Toàn bộ khung thực nghiệm được cài đặt thuần bằng thư viện chuẩn \textbf{Python 3.10+} (kiểm chứng trên \texttt{Python 3.12.14}, macOS arm64, chip Apple M5, 10 lõi CPU, 16\,GB RAM; cấu hình phần cứng và phiên bản Python được ghi tự động vào \texttt{environment.json}). Mọi thuật toán tuân theo cùng giao diện \texttt{plan(grid, start) -> path} và dùng chung điểm xuất phát \texttt{start} cố định trong manifest.
 \begin{itemize}
     \item \textbf{Tách phép đo runtime và bộ nhớ đỉnh:} thời gian tính được đo bằng \texttt{time.perf\_counter\_ns()} khi \texttt{tracemalloc} tắt để không chịu chi phí theo dõi cấp phát; bộ nhớ đỉnh (\texttt{peak\_memory\_kb}) được đo bằng một lượt gọi \texttt{tracemalloc} riêng cho từng cặp (\emph{case}, \emph{planner}).
     \item \textbf{Cố định seed và số lần lặp:} seed gốc \texttt{20261210} được cấp phát tường minh theo công thức $\text{seed} + i\cdot R + r$ qua mô-đun \texttt{random}. Các thuật toán tất định chạy lặp để giảm nhiễu đo runtime; các biến thể ngẫu nhiên (tối ưu cây khung bằng đổi cạnh ngẫu nhiên / GA) chạy $\ge 30$ lần/instance và báo cáo \textbf{median + IQR}.
