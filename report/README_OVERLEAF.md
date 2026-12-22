@@ -11,17 +11,23 @@ https://www.overleaf.com/project/6b2804d025d180768b16751d/share#25d822028444e573
 | `sec1_intro_overview.tex` | Mục 1 — Giới thiệu & Tổng quan có phản biện (10% rubric) | Hoàn chỉnh |
 | `sec2_1_problem_model.tex` | Mục 2.1 — Mô hình hóa hình thức & 6 metric CCPP | Hoàn chỉnh (chờ ghép Mục 2.2 của Tấn) |
 | `sec4_experimental_design.tex` | Mục 4 — Thiết kế thực nghiệm, MovingAI & Exact A* + Chứng minh | Hoàn chỉnh |
-| `sec5_1_exact_and_pilot.tex` | Mục 5.1 — Kết quả thật A* vs Dijkstra + khung chờ số liệu T11 | Đã điền số liệu A* & log–log DFS; chờ điền bảng 3 thuật toán sau T11 |
+| `sec5_1_exact_and_pilot.tex` | Mục 5.1 — Kiểm chứng Exact A* so với Dijkstra | Hoàn chỉnh |
+| `sec5_2_benchmark.tex` | Mục 5.2 — So sánh STC, Wavefront và BA* | Bản nháp, số liệu từ `out/final` |
+| `sec5_3_tree_exchange.tex` | Mục 5.3 — Đổi cạnh cây khung để giảm lượt quay | Bản nháp, số liệu từ `out/t10` |
+| `sec6_conclusion.tex` | Mục 6 — Kết luận và giới hạn | Bản nháp |
+| `tables/`, `figs/` | Bảng và hình của Mục 5, sinh bằng `python3 -m report.make_tables` | Upload cả hai thư mục |
 
 ## 2. Cách nạp vào Overleaf (mất ~1 phút)
 
-1. Upload thư mục `report/` (5 tệp `.tex` và `.bib`) vào project Overleaf.
+1. Upload thư mục `report/` (các tệp `.tex` và `.bib`) vào project Overleaf. Riêng `tables/` và `figs/` phải đặt ở thư mục gốc của project, cùng cấp với `main.tex`, vì Mục 5 gọi `\input{tables/...}`.
 2. Trong `main.tex` của `template_HCMUT`, bảo đảm đã nạp các gói chuẩn sau (mẫu `template_HCMUT` thường có sẵn hầu hết):
    ```latex
    \usepackage{amsmath, amssymb}
    \usepackage{booktabs}
    \usepackage[ruled,vlined,linesnumbered]{algorithm2e}
    \usepackage{hyperref}
+   \graphicspath{{figs/}}
+   \newtheorem{proposition}{Mệnh đề} % bỏ dòng này nếu template đã định nghĩa
    ```
 3. Chèn các mục của Phi vào đúng vị trí trong `main.tex`:
    ```latex
@@ -31,12 +37,13 @@ https://www.overleaf.com/project/6b2804d025d180768b16751d/share#25d822028444e573
    % \input{report/sec3_algorithms}          % Tấn (STC), Khang (Wavefront), Huy (BA*)
    \input{report/sec4_experimental_design}
    \input{report/sec5_1_exact_and_pilot}
-   % \input{report/sec5_2_extensions}        % Tấn (Mở rộng +1 bonus & Ablation)
-   % \input{report/sec6_conclusion}          % Phi (hoàn thiện sau T11)
+   \input{report/sec5_2_benchmark}
+   \input{report/sec5_3_tree_exchange}
+   \input{report/sec6_conclusion}
    ```
 4. Khai báo tài liệu tham khảo ở cuối `main.tex`:
    ```latex
    \bibliographystyle{IEEEtran} % hoặc plain / abbrv tùy template_HCMUT
    \bibliography{report/references}
    ```
-5. Biên dịch bằng **pdfLaTeX** (hoặc **XeLaTeX** nếu `template_HCMUT` dùng `fontspec`). Không dùng macro tùy biến riêng nên không xung đột định lý (`\newtheorem`) với preamble sẵn có.
+5. Biên dịch bằng **pdfLaTeX** (hoặc **XeLaTeX** nếu `template_HCMUT` dùng `fontspec`).

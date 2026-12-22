@@ -1,0 +1,72 @@
+% Mục 5.2: So sánh STC, Wavefront và BA* (Phụ trách: Phi)
+% Bảng trong tables/ và hình được sinh bằng: python3 -m report.make_tables
+% Số trong phần chữ lấy từ out/final; nếu sửa thuật toán thì phải chạy lại và cập nhật cả phần chữ.
+
+\subsection{So sánh STC, Wavefront và BA* trên tập MovingAI}
+\label{sec:benchmark-results}
+
+Trên 30 bản đồ của tập báo cáo chính, cả ba thuật toán đều phủ đủ $100\%$. STC cho kết quả tốt nhất về độ dài trên cả hai họ bản đồ. BA* quay ít hơn STC trên phòng cỡ $64\times 64$ và $128\times 128$, nhưng quay nhiều nhất trên mê cung. Kết quả của STC chỉ đúng khi mọi siêu ô đều trống; trên 36 bản đồ không thỏa điều kiện này, STC không phủ đủ bản đồ nào.
+
+Ba thuật toán đều tất định. Mỗi ca được chạy 5 lần chỉ để lấy median runtime; các chỉ số còn lại không đổi giữa các lần. Bảng~\ref{tab:main-benchmark-auto} gộp cả ba độ phân giải nên IQR lớn. Bảng~\ref{tab:resolution} tách theo độ phân giải, còn Bảng~\ref{tab:wilcoxon_family} kiểm định trên từng cặp cùng bản đồ.
+
+\input{tables/main_benchmark}
+\input{tables/resolution}
+\input{tables/wilcoxon_family}
+
+\paragraph{Độ dài và đi lặp.}
+Mọi tour khép kín phủ $N \ge 2$ ô cần ít nhất $N$ bước. STC đạt đúng cận này trên cả 30 bản đồ ($L = N$, overlap $0\%$), nên không thuật toán nào có thể đi ngắn hơn. Wavefront và BA* phải đi lại qua ô đã phủ mỗi khi gặp ngõ cụt. Overlap median của hai thuật toán là $5{,}1\%$ và $7{,}1\%$ trên phòng, tăng lên $25{,}4\%$ và $32{,}9\%$ trên mê cung.
+
+\paragraph{Số lượt quay trên bản đồ phòng.}
+BA* quay ít hơn Wavefront trên cả 15 bản đồ và ít hơn STC trên 10 bản đồ ($p = 0{,}027$). Lợi thế so với STC chỉ xuất hiện khi phòng đủ lớn: ở cỡ $32\times 32$, median của BA* là 147 lượt, cao hơn 137 lượt của STC. Hình~\ref{fig:path-room} cho thấy BA* tạo các đoạn thẳng dài theo hướng bắc--nam, trong khi đường của Wavefront có nhiều đoạn bậc thang.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{path_room-32-01.pdf}
+\caption{Đường đi của ba thuật toán trên \texttt{room-32-01}.}
+\label{fig:path-room}
+\end{figure}
+
+\paragraph{Số lượt quay trên mê cung.}
+BA* quay nhiều hơn cả STC và Wavefront trên cả 15 bản đồ. Nguyên nhân nằm ở thứ tự ưu tiên bắc, nam, đông, tây. Trong hành lang ngang rộng 2 ô, sau mỗi bước sang đông, robot lại thấy ô phía bắc hoặc phía nam chưa phủ và rẽ vào đó. Trên hành lang $2\times 12$, BA* đi 34 bước với 23 lượt quay, còn STC và Wavefront chỉ cần 24 bước với 3 lượt quay. Trên hành lang dọc $12\times 2$, cả ba cho cùng kết quả 24 bước và 3 lượt quay.
+
+\paragraph{Đánh đổi theo trọng số quay.}
+Trên phòng, BA* đi dài hơn STC trung bình $398{,}9$ bước và quay ít hơn $34{,}8$ lượt. Chi phí $J_\lambda$ trung bình của BA* vì vậy chỉ thấp hơn STC khi $\lambda > 11{,}5$. So với Wavefront, ngưỡng này chỉ là $\lambda > 0{,}26$, nên BA* có $T_{\text{exec}}$ thấp hơn ngay ở mức mặc định $\lambda = 1$ ($p = 0{,}002$). Trên mê cung, trung bình BA* vừa đi dài hơn vừa quay nhiều hơn hai thuật toán kia, nên không có giá trị $\lambda \ge 0$ nào làm thứ hạng đảo chiều.
+
+Kết luận về ý nghĩa thống kê của $L$, $T_{90}$ và $T_{\text{exec}}$ trên tập chính không đổi ở mức $0{,}05$ khi hiệu chỉnh Holm cho 6 phép so sánh của từng chỉ số.
+
+\paragraph{Ảnh hưởng của phép tinh chỉnh $2\times 2$.}
+Tập báo cáo chính được dựng sao cho mọi siêu ô đều trống, tức là có lợi cho STC. Chúng tôi chạy lại trên 30 bản đồ không tinh chỉnh (Bảng~\ref{tab:unrefined-auto}). STC không phủ đủ bản đồ nào: độ phủ median là $4{,}5\%$ trên phòng (từ $1{,}1\%$ đến $5{,}9\%$) và $0{,}4\%$ trên mê cung (từ $0{,}0\%$ đến $10{,}7\%$). Wavefront và BA* vẫn phủ đủ cả 30 bản đồ.
+
+Thứ hạng về số lượt quay giữa BA* và Wavefront không phụ thuộc phép tinh chỉnh. Trên phòng, BA* vẫn quay ít hơn ở cả 15 bản đồ. Trên mê cung, BA* quay nhiều hơn ở 6 bản đồ và bằng Wavefront ở 9 bản đồ còn lại.
+
+\input{tables/unrefined}
+
+Sáu bản đồ của \texttt{partial\_block.json} cho thấy mức bỏ sót phụ thuộc vào độ rộng lối đi (Bảng~\ref{tab:partial-block-auto}). Trên \texttt{raw-8room-32}, STC chỉ phủ được một phần của căn phòng chứa điểm xuất phát, vì cửa rộng 1 ô làm siêu ô tại đó bị chiếm một phần (Hình~\ref{fig:path-raw}). Trên \texttt{raw-maze8-64}, hành lang rộng hơn nên độ phủ đạt $88{,}8\%$.
+
+\input{tables/partial_block}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{path_raw-8room-32.pdf}
+\caption{Bản đồ \texttt{raw-8room-32} có cửa rộng 1 ô. Vùng màu hồng là các ô STC bỏ sót.}
+\label{fig:path-raw}
+\end{figure}
+
+\paragraph{Khoảng cách tới nghiệm tối ưu.}
+Bảng~\ref{tab:exact-gap-auto} so $J_1$ với nghiệm của Exact A* trên 10 lưới nhỏ. STC chỉ phủ đủ 3 lưới, và cả 3 đều đạt tối ưu. Wavefront đạt tối ưu trên 8 lưới, với gap lớn nhất $28{,}0\%$ ở \texttt{pillar-room-14}. BA* đạt tối ưu trên 3 lưới, với gap lớn nhất $66{,}7\%$ ở \texttt{rect-6}. Thứ hạng này không suy rộng được cho bản đồ lớn: trên phòng của tập báo cáo, Wavefront lại quay nhiều nhất.
+
+\input{tables/exact_gap}
+
+\paragraph{Thời gian tính và bộ nhớ.}
+Hình~\ref{fig:runtime} cho hệ số góc log--log của STC là $1{,}01$ trên mê cung và $0{,}95$ trên phòng ($R^2 \ge 0{,}99$), phù hợp với độ phức tạp $O(N)$. Wavefront có hệ số $1{,}12$ và $1{,}02$. BA* có hệ số $1{,}03$ trên phòng nhưng $1{,}39$ trên mê cung.
+
+Phần tăng thêm của BA* phù hợp với chi phí của các lần quay lui. Ở mỗi điểm tới hạn, thuật toán xét lại danh sách điểm quay lui rồi chạy A*, và mê cung có nhiều điểm tới hạn hơn: ở cỡ $128\times 128$, median là $20{,}9$ lần quay lui trên $1000$ ô, so với $2{,}9$ lần trên phòng. Kết quả \texttt{cProfile} trên tập chỉnh tham số cũng cho thấy hàm A* chiếm khoảng $62\%$ thời gian của BA*.
+
+Về bộ nhớ đỉnh, median thấp nhất thuộc về BA* trên phòng ($357$\,KB) và STC trên mê cung ($126$\,KB).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{runtime_loglog.pdf}
+\caption{Median runtime theo số ô tới được $N$ trên thang log--log. $b$ là hệ số góc thực nghiệm.}
+\label{fig:runtime}
+\end{figure}

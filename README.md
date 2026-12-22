@@ -54,11 +54,27 @@ Chạy riêng từng module ngay khi có bằng một cờ `--planner`. Nếu th
 
 ### Ablation giảm số lần quay của STC
 
-`stc_turns.py` có các biến thể `plan_dfs`, `plan_dfs_x1`, `plan_dfs_x5`, `plan_dfs_x20`, `plan_line`, `plan_line_x5`, `plan_line_x20` (`xK` = K lần thử đổi cạnh trên mỗi siêu ô). Biến thể có đổi cạnh là ngẫu nhiên nên chạy 30 lần:
+`stc_turns.py` có các biến thể `plan_dfs`, `plan_dfs_x1`, `plan_dfs_x5`, `plan_dfs_x20`, `plan_line`, `plan_line_x5`, `plan_line_x20` (`xK` = K lần thử đổi cạnh trên mỗi siêu ô). Biến thể có đổi cạnh là ngẫu nhiên nên chạy 30 lần. Cả vòng lặp mất khoảng 6 phút:
 
 ```sh
-python3 -m ccpp.run --cases manifests/report.json --out out/t10/line_x20 --repeats 30 \
-  --no-memory --exact-method none --planner line_x20=stc_turns:plan_line_x20
+for v in dfs dfs_x1 dfs_x5 dfs_x20 line line_x5 line_x20; do
+  case $v in *_x*) n=30 ;; *) n=5 ;; esac
+  python3 -m ccpp.run --cases manifests/report.json --out out/t10/$v --repeats $n \
+    --no-memory --exact-method none --planner $v=stc_turns:plan_$v
+done
+```
+
+### Bảng và hình trong báo cáo
+
+Sau khi có `out/final` (lệnh `ccpp.pipeline`) và `out/t10`, lệnh đầu sinh `report/tables/` và chép hình vào `report/figs/`. Hai lệnh sau vẽ hình trước/sau khi đổi cạnh; bước chuyển sang PDF cần `rsvg-convert` (gói librsvg):
+
+```sh
+python3 -m report.make_tables
+python3 -m ccpp.run --cases manifests/report.json --out out/t10/figure --repeats 1 \
+  --no-memory --exact-method none --save-paths \
+  --planner 'STC-DFS=stc_turns:plan_dfs' --planner 'STC đổi cạnh (x20)=stc_turns:plan_line_x20'
+python3 -m ccpp.plot_paths out/t10/figure/paths.json --case room-32-01 --out out/t10/figure/path_tree_exchange.svg
+rsvg-convert -f pdf out/t10/figure/path_tree_exchange.svg -o report/figs/path_tree_exchange.pdf
 ```
 
 ## Bộ dữ liệu MovingAI và 5 manifest đi kèm

@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering
+\caption{Median số lượt quay $T_{90}$ theo cây khung ban đầu và ngân sách đổi cạnh. $\times K$ là $K$ lần thử trên mỗi siêu ô; biến thể có đổi cạnh chạy 30 seed mỗi bản đồ.}
+\label{tab:tree_exchange}
+\footnotesize
+\begin{tabular}{l l r r r r r r r}
+\toprule
+& & \multicolumn{4}{c}{\textbf{Cây DFS}} & \multicolumn{3}{c}{\textbf{Cây thẳng}} \\
+\textbf{Họ} & \textbf{Kích thước} & gốc & $\times1$ & $\times5$ & $\times20$ & gốc & $\times5$ & $\times20$ \\
+\midrule
+\texttt{room} & $32\times32$ & 137 & 130 & 121 & 119 & 147 & 113 & 111 \\
+\texttt{room} & $64\times64$ & 337 & 305 & 259 & 248 & 315 & 251 & 247 \\
+\texttt{room} & $128\times128$ & 1117 & 1065 & 991 & 969 & 1283 & 971 & 961 \\
+\texttt{maze} & $32\times32$ & 47 & 47 & 47 & 47 & 47 & 47 & 47 \\
+\texttt{maze} & $64\times64$ & 229 & 201 & 165 & 161 & 305 & 170 & 161 \\
+\texttt{maze} & $128\times128$ & 965 & 965 & 885 & 861 & 1139 & 913 & 861 \\
+\midrule
+\multicolumn{2}{l}{Ít hơn/bằng/nhiều hơn DFS} & --- & 20/10/0 & 21/9/0 & 21/9/0 & 3/9/18 & 21/9/0 & 21/9/0 \\
+\multicolumn{2}{l}{$p$-value so với DFS} & --- & $<0{,}001$ & $<0{,}001$ & $<0{,}001$ & $<0{,}001$ & $<0{,}001$ & $<0{,}001$ \\
+\bottomrule
+\end{tabular}
+\end{table}

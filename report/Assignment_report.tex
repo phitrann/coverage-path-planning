@@ -144,20 +144,18 @@ KHOA KHOA HỌC -- KỸ THUẬT MÁY TÍNH
 \input{sec4_experimental_design}
 
 % ============================================================================
-% Mục 5: Kết quả thực nghiệm & Mở rộng (5.1: Phi, 5.2: Tấn)
+% Mục 5: Kết quả thực nghiệm & Mở rộng (Phụ trách: Phi)
 % ============================================================================
 \input{sec5_1_exact_and_pilot}
 
-\subsection{Mở rộng (+1 bonus) và Ablation tối ưu cây khung giảm số lần quay}
-\label{sec:extensions}
-\emph{[Phụ trách: Tấn -- T10, T13. Trình bày mở rộng tối ưu cây khung giảm lượt quay theo ý tưởng TMSTC*~\cite{lu2023tmstc} / đổi cạnh cây khung (chạy $\ge 30$ lần có seed nếu ngẫu nhiên), bảng và biểu đồ ablation theo ngân sách thử so với STC-DFS.]}
+\input{sec5_2_benchmark}
+
+\input{sec5_3_tree_exchange}
 
 % ============================================================================
-% Mục 6: Kết luận và Giới hạn (Phụ trách: Phi -- hoàn thiện sau T11)
+% Mục 6: Kết luận và Giới hạn (Phụ trách: Phi)
 % ============================================================================
-\section{Kết luận và Giới hạn}
-\label{sec:conclusion}
-\emph{[Phụ trách: Phi -- T16. Tổng hợp thuật toán phù hợp theo từng loại bản đồ và trọng số quay $\lambda$, các ca phủ thiếu và giới hạn của mô hình chi phí tuyến tính sau khi hoàn tất T11.]}
+\input{sec6_conclusion}
 
 % ============================================================================
 % Tài liệu tham khảo
@@ -174,7 +172,7 @@ KHOA KHOA HỌC -- KỸ THUẬT MÁY TÍNH
 \label{sec:appendix}
 
 \subsection{Kho mã nguồn và lệnh tái lập}
-Mã nguồn đầy đủ, bộ bản đồ MovingAI gốc kèm kiểm tra SHA-256 và bộ kiểm thử tự động (\texttt{12 unit tests}) được lưu tại kho GitHub: \url{https://github.com/phitrann/coverage-path-planning} (yêu cầu \texttt{Python 3.10+}, thuần thư viện chuẩn). Các lệnh tái lập chi tiết nằm trong tệp \texttt{README.md}.
+Mã nguồn đầy đủ, bộ bản đồ MovingAI gốc kèm kiểm tra SHA-256 và bộ kiểm thử tự động (\texttt{27 unit tests}) được lưu tại kho GitHub: \url{https://github.com/phitrann/coverage-path-planning} (yêu cầu \texttt{Python 3.10+}, thuần thư viện chuẩn). Các lệnh tái lập chi tiết nằm trong tệp \texttt{README.md}.
 
 \subsection{Bảng phân công và xác nhận đóng góp}
 \begin{table}[htbp]
@@ -186,15 +184,15 @@ Mã nguồn đầy đủ, bộ bản đồ MovingAI gốc kèm kiểm tra SHA-25
 \toprule
 \textbf{Thành viên} & \textbf{Mã nguồn} & \textbf{Báo cáo} & \textbf{Video} & \textbf{\% Đóng góp} \\
 \midrule
-Trần Hoàng Anh Phi & \texttt{ccpp/} (runner, Exact A*, 6 metric, stats, SVG), MovingAI manifests & Mục 1, 2.1, 4, 5.1, 6 & 7 phút & [Cả nhóm chốt] \\
+Trần Hoàng Anh Phi & \texttt{ccpp/} (runner, Exact A*, 6 metric, stats, SVG), MovingAI manifests, \texttt{stc\_turns.py} & Mục 1, 2.1, 4, 5, 6 & 7 phút & [Cả nhóm chốt] \\
 Huy & \texttt{ba\_star.py}, animation demo & Mục 3.3, TLTK, ghép PDF & 5 phút & [Cả nhóm chốt] \\
 Khang & \texttt{wavefront.py}, kiểm thử tích hợp, tái lập README & Mục 3.2 & 5 phút & [Cả nhóm chốt] \\
-Tấn & \texttt{stc.py}, mở rộng tối ưu cây khung & Mục 2.2, 3.1, 5.3 & 5 phút & [Cả nhóm chốt] \\
+Tấn & \texttt{stc.py} & Mục 2.2, 3.1 & 5 phút & [Cả nhóm chốt] \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{Khai báo sử dụng công cụ AI}
-Theo quy định Mục 5.4 của đề bài, nhóm khai báo việc sử dụng trợ lý lập trình AI (Codex / Antigravity / ChatGPT) trong phạm vi hỗ trợ xây dựng khung hạ tầng benchmark, bộ kiểm thử tự động, kiểm tra định dạng LaTeX và tra cứu tài liệu tham khảo. Mọi thuật toán, chứng minh lý thuyết và phân tích số liệu đều được thành viên phụ trách trực tiếp kiểm chứng, vận hành trên dữ liệu thực tế và trình bày giải thích trong video.
+Theo quy định Mục 5.4 của đề bài, nhóm khai báo việc sử dụng trợ lý lập trình AI (Codex / Antigravity / ChatGPT / Claude Code) trong phạm vi hỗ trợ xây dựng khung hạ tầng benchmark, cài đặt phiên bản đầu của các thuật toán, bộ kiểm thử tự động, chạy thực nghiệm, soạn nháp báo cáo, kiểm tra định dạng LaTeX và tra cứu tài liệu tham khảo. Mọi thuật toán, chứng minh lý thuyết và phân tích số liệu đều được thành viên phụ trách trực tiếp kiểm chứng, vận hành trên dữ liệu thực tế và trình bày giải thích trong video.
 
 \end{document}

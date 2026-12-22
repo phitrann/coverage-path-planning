@@ -1,0 +1,21 @@
+\begin{table}[htbp]
+\centering
+\caption{Chênh lệch từng cặp trên cùng bản đồ: median của hiệu ($\Delta$) và $p$-value Wilcoxon hai phía, $n=15$ mỗi dòng. $\Delta<0$ nghĩa là thuật toán đứng trước tốt hơn.}
+\label{tab:wilcoxon_family}
+\footnotesize
+\begin{tabular}{l l l r r r r r r}
+\toprule
+& & & \multicolumn{2}{c}{\textbf{$L$}} & \multicolumn{2}{c}{\textbf{$T_{90}$}} & \multicolumn{2}{c}{\textbf{$T_{\text{exec}}$ (s)}} \\
+\textbf{Tập} & \textbf{Họ} & \textbf{Cặp} & $\Delta$ & $p$ & $\Delta$ & $p$ & $\Delta$ & $p$ \\
+\midrule
+Chính & \texttt{room} & BA* $-$ STC & 234 & $<0{,}001$ & $-$37 & 0,027 & 194 & $<0{,}001$ \\
+Chính & \texttt{room} & BA* $-$ Wavefront & 68 & $<0{,}001$ & $-$301 & $<0{,}001$ & $-$198 & 0,002 \\
+Chính & \texttt{room} & STC $-$ Wavefront & $-$194 & $<0{,}001$ & $-$264 & $<0{,}001$ & $-$546 & $<0{,}001$ \\
+Chính & \texttt{maze} & BA* $-$ STC & 424 & $<0{,}001$ & 294 & $<0{,}001$ & 756 & $<0{,}001$ \\
+Chính & \texttt{maze} & BA* $-$ Wavefront & 38 & 0,083 & 148 & $<0{,}001$ & 373 & $<0{,}001$ \\
+Chính & \texttt{maze} & STC $-$ Wavefront & $-$262 & $<0{,}001$ & $-$101 & $<0{,}001$ & $-$319 & $<0{,}001$ \\
+Không tinh chỉnh & \texttt{room} & BA* $-$ Wavefront & 208 & $<0{,}001$ & $-$258 & $<0{,}001$ & $-$60 & 0,007 \\
+Không tinh chỉnh & \texttt{maze} & BA* $-$ Wavefront & 0 & 0,562 & 0 & 0,031 & 0 & 0,031 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,77 @@
+% Mục 5.3: Mở rộng - tối ưu cây khung (Phụ trách: Phi). Mã nguồn: stc_turns.py
+% Bảng tables/tree_exchange.tex sinh từ out/t10 bằng: python3 -m report.make_tables
+
+\subsection{Mở rộng: tối ưu cây khung để giảm số lượt quay của STC}
+\label{sec:extensions}
+
+STC đã đạt độ dài tối thiểu trên miền siêu ô trống, nên phần còn có thể cải thiện là số lượt quay. Theo hướng tối ưu cây khung của TMSTC*~\cite{lu2023tmstc}, chúng tôi cài một thuật toán tìm kiếm cục bộ bằng cách đổi cạnh cây. Đây là thuật toán do nhóm tự thiết kế, không phải bản cài lại TMSTC*. Trên 21 trong 30 bản đồ, số lượt quay giảm từ $4{,}6\%$ đến $42{,}4\%$ (median $20{,}1\%$) và độ dài không đổi.
+
+\paragraph{Số lượt quay là tổng theo từng siêu ô.}
+Gọi $B$ là số siêu ô và $\mathcal{T}$ là một cây khung trên đồ thị siêu ô. Tour đi vòng quanh $\mathcal{T}$ thăm mỗi ô đúng một lần (Mục~\ref{sec:alg-stc}), nên có độ dài $4B$ với mọi cây khung. Cây chỉ quyết định số lượt quay.
+
+\begin{proposition}
+\label{prop:corner}
+Xét một ô nằm ở góc giữa hai phía kề nhau của siêu ô. Tour quay $90^\circ$ tại ô này khi và chỉ khi cả hai phía đều có cạnh cây hoặc cả hai phía đều không có cạnh cây.
+\end{proposition}
+
+\noindent\emph{Chứng minh.} Xét ô góc tây bắc; các góc khác tương tự do đối xứng. Nếu phía bắc có cạnh cây, tour nối ô này với ô phía bắc thuộc siêu ô kề. Nếu không, tour nối nó với ô phía đông trong cùng siêu ô. Tương tự, phía tây cho ô kề phía tây nếu có cạnh cây và ô kề phía nam nếu không. Hai ô kề trên tour vì vậy là (bắc, tây) khi cả hai phía có cạnh, và (đông, nam) khi cả hai phía không có cạnh: cả hai trường hợp đều là một lượt quay. Khi chỉ một phía có cạnh, hai ô kề là (bắc, nam) hoặc (đông, tây), tức là đi thẳng. \hfill$\square$
+
+Từ Mệnh đề~\ref{prop:corner}, số lượt quay trong một siêu ô chỉ phụ thuộc các phía có cạnh cây:
+
+\begin{center}
+\footnotesize
+\begin{tabular}{l c c c c c c}
+\toprule
+\textbf{Số cạnh cây tại siêu ô} & 0 & 1 & 2, thẳng hàng & 2, vuông góc & 3 & 4 \\
+\midrule
+\textbf{Số lượt quay} & 4 & 2 & 0 & 2 & 2 & 4 \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Cây có nhiều nhánh thẳng dài vì vậy cho ít lượt quay. Tổng theo siêu ô tính cả chỗ rẽ tại $s$, còn $T_{90}$ ở Mục~\ref{sec:formulation} không tính chỗ rẽ này.
+
+\paragraph{Thuật toán đổi cạnh.}
+Thêm một cạnh ngoài cây tạo ra đúng một chu trình, và bỏ một cạnh khác trên chu trình đó cho một cây khung mới. Số lượt quay chỉ thay đổi ở các siêu ô là đầu mút của hai cạnh này, nên hiệu số được tính trong $O(1)$ cho mỗi cạnh ứng viên.
+
+\begin{algorithm}[htbp]
+\caption{Giảm số lượt quay bằng đổi cạnh cây khung}
+\label{alg:exchange}
+\KwIn{Đồ thị siêu ô $G_B$, cây khung ban đầu $\mathcal{T}$, ngân sách $K$ lần thử trên mỗi siêu ô}
+\KwOut{Cây khung có số lượt quay không lớn hơn cây ban đầu}
+\For{$i \leftarrow 1$ \KwTo $K \cdot B$}{
+  Chọn ngẫu nhiên đều một cạnh $e$ của $G_B$\;
+  \lIf{$e \in \mathcal{T}$}{bỏ qua lần thử này}
+  $C \leftarrow$ đường đi trong $\mathcal{T}$ nối hai đầu của $e$\;
+  $f \leftarrow$ cạnh của $C$ cho số lượt quay của $\mathcal{T} + e - f$ nhỏ nhất\;
+  \lIf{$\mathrm{turns}(\mathcal{T} + e - f) \le \mathrm{turns}(\mathcal{T})$}{$\mathcal{T} \leftarrow \mathcal{T} + e - f$}
+}
+\Return{$\mathcal{T}$}\;
+\end{algorithm}
+
+\begin{itemize}
+    \item \textbf{Tính đúng.} Sau mỗi lần đổi, $\mathcal{T}$ vẫn là cây khung và số lượt quay không tăng. Thuật toán dừng sau đúng $K B$ lần thử. Nó không bảo đảm đạt số lượt quay tối thiểu.
+    \item \textbf{Độ phức tạp.} Mỗi lần thử duyệt đường đi $C$, tốn $O(|C|)$ với $|C| < B$. Thời gian trong trường hợp xấu nhất là $O(K B^2)$ và bộ nhớ là $O(B)$.
+    \item \textbf{Cây ban đầu.} Chúng tôi thử cây DFS và \emph{cây thẳng}. Cây thẳng được dựng bằng Kruskal, ưu tiên mọi cạnh ngang rồi mới tới cạnh dọc hoặc ngược lại, và giữ phương án quay ít hơn.
+\end{itemize}
+
+\paragraph{Ablation.}
+Ngân sách được đo bằng số lần thử trên mỗi siêu ô, nên các biến thể cùng $K$ có cùng số lần đánh giá. Cấu hình dùng để so với BA* là cây thẳng với $K=20$. Trên tập chỉnh tham số, cấu hình này có median thấp nhất hoặc đồng hạng thấp nhất trên cả 6 bản đồ. Bảng~\ref{tab:tree_exchange} trình bày kết quả trên tập báo cáo.
+
+\input{tables/tree_exchange}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.8\textwidth]{path_tree_exchange.pdf}
+\caption{Đường đi của STC trên \texttt{room-32-01} với cây DFS (139 lượt quay) và sau khi đổi cạnh từ cây thẳng, $K=20$ (111 lượt quay). Độ dài đều là 808 bước.}
+\label{fig:tree-exchange}
+\end{figure}
+
+\begin{itemize}
+    \item \textbf{Đổi cạnh tạo ra phần cải thiện chính.} Dùng cây thẳng mà không đổi cạnh cho nhiều lượt quay hơn DFS trên 18 bản đồ. Chỉ với $K=1$, cây DFS đã giảm được số lượt quay trên 20 bản đồ.
+    \item \textbf{Ngân sách sau $K=5$ mang lại ít lợi ích hơn.} Trên phòng $128\times 128$, median của cây thẳng giảm từ 971 xuống 961 khi tăng $K$ từ 5 lên 20, còn median runtime trên các bản đồ $128\times 128$ tăng từ khoảng 61\,ms lên 280\,ms.
+    \item \textbf{Cây ban đầu ít ảnh hưởng khi ngân sách đủ lớn.} Với $K=20$, cây thẳng tốt hơn cây DFS trên 10 bản đồ phòng và cho cùng median trên 20 bản đồ còn lại ($p = 0{,}002$).
+    \item \textbf{Chín bản đồ không cải thiện được.} Chúng đều được cắt từ \texttt{maze512-1-0}. Đồ thị siêu ô của chúng đã là một cây, nên chỉ có một cây khung.
+\end{itemize}
+
+STC sau khi đổi cạnh ($K=20$) quay ít hơn BA* trên cả 30 bản đồ của tập báo cáo ($p < 0{,}001$ trên từng họ). Lợi thế về số lượt quay của BA* so với STC trên phòng vì vậy không còn. Giới hạn về độ phủ của STC vẫn giữ nguyên, vì đổi cạnh không thay đổi tập siêu ô được phủ.

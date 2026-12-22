@@ -1,0 +1,42 @@
+% Mục 6: Kết luận và Giới hạn (Phụ trách: Phi)
+
+\section{Kết luận và Giới hạn}
+\label{sec:conclusion}
+
+Không có thuật toán nào tốt nhất trong mọi trường hợp. Yếu tố quyết định đầu tiên là bản đồ có chia được thành các siêu ô trống hay không, sau đó mới tới loại bản đồ và chi phí của một lượt quay.
+
+\begin{table}[htbp]
+\centering
+\caption{Thuật toán phù hợp theo điều kiện bản đồ, rút ra từ Mục~\ref{sec:results}.}
+\label{tab:recommendation}
+\footnotesize
+\begin{tabular}{p{4.6cm} p{3.6cm} p{6.6cm}}
+\toprule
+\textbf{Điều kiện} & \textbf{Nên dùng} & \textbf{Căn cứ} \\
+\midrule
+Mọi siêu ô $2\times 2$ đều trống & STC có đổi cạnh & $L = N$; quay ít hơn BA* trên cả 30 bản đồ (Bảng~\ref{tab:tree_exchange}). \\
+\addlinespace
+Có cửa hoặc hành lang rộng 1 ô, dạng phòng & BA* & Phủ đủ; quay ít hơn Wavefront trên cả 15 bản đồ (Bảng~\ref{tab:unrefined-auto}). \\
+\addlinespace
+Có cửa hoặc hành lang rộng 1 ô, dạng mê cung & Wavefront & Phủ đủ; quay ít hơn hoặc bằng BA* trên cả 15 bản đồ (Bảng~\ref{tab:unrefined-auto}). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Trả lời câu hỏi nghiên cứu.}
+\begin{itemize}
+    \item \textbf{Số lượt quay.} Trong ba thuật toán gốc, BA* có median thấp nhất trên phòng và STC thấp nhất trên mê cung. Khi tối ưu thêm cây khung, STC có ít lượt quay nhất trên cả hai họ.
+    \item \textbf{Đánh đổi.} So với STC gốc trên phòng, BA* đổi trung bình $398{,}9$ bước đi thêm lấy $34{,}8$ lượt quay ít hơn. Đánh đổi này chỉ có lợi khi một lượt quay tốn hơn khoảng $11{,}5$ bước đi.
+    \item \textbf{Khoảng cách tới tối ưu.} Trên 10 lưới không quá 16 ô, gap lớn nhất là $28{,}0\%$ với Wavefront và $66{,}7\%$ với BA*. STC đạt tối ưu trên cả 3 lưới mà nó phủ đủ.
+\end{itemize}
+
+\paragraph{Giới hạn.}
+\begin{itemize}
+    \item \textbf{Dữ liệu.} Mỗi họ có 15 bản đồ, nhưng chúng được cắt từ 3 tệp phòng và 2 tệp mê cung. Các vùng cắt không chồng nhau nhưng cùng một kiểu cấu trúc, nên kết quả chưa đại diện cho mặt bằng thực tế.
+    \item \textbf{Mô hình chi phí.} $J_\lambda$ giả định chi phí quay tuyến tính và tính một lần quay đầu bằng hai lượt $90^\circ$. Mô hình chưa xét gia tốc, bán kính quay và sai số định vị.
+    \item \textbf{Phiên bản BA*.} Chúng tôi dùng bản đồ biết trước, di chuyển 4 hướng và không làm trơn đường A*. Kết quả vì vậy không phản ánh đầy đủ thuật toán gốc, vốn được thiết kế cho môi trường chưa biết~\cite{viet2013ba}.
+    \item \textbf{Optimality gap.} Exact A* chỉ áp dụng được cho lưới rất nhỏ. Trên bản đồ lớn, chúng tôi chỉ có cận dưới $L \ge N$ cho độ dài và chưa có cận dưới cho số lượt quay.
+    \item \textbf{Runtime.} Thời gian được đo trên bản cài Python ở một máy, nên chỉ dùng để so sánh tương đối và kiểm chứng xu hướng tăng theo $N$.
+\end{itemize}
+
+Hướng phát triển trực tiếp nhất là xử lý các siêu ô bị chiếm một phần để STC phủ được cửa và hành lang rộng 1 ô, trong khi vẫn giữ ưu điểm về độ dài và số lượt quay.

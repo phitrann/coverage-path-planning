@@ -1,0 +1,20 @@
+\begin{table}[htbp]
+\centering
+\caption{Tổng hợp 6 metric CCPP (median $\pm$ IQR trên tập ca phủ đủ $100\%$ chung) và bộ nhớ đỉnh.}
+\label{tab:main-benchmark-auto}
+\scriptsize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{l l c r r r r r r r}
+\toprule
+\textbf{Họ} & \textbf{Thuật toán} & \textbf{Đủ} & \textbf{Cov (\%)} & \textbf{Độ dài $L$} & \textbf{Quay $T_{90}$} & \textbf{Ov (\%)} & \textbf{$T_{\text{exec}}$ (s)} & \textbf{Time (ms)} & \textbf{Mem (KB)} \\
+\midrule
+\texttt{maze} & BA* & 15/15 & 100,0 & 1554 $\pm$ 5338 & 513 $\pm$ 1364 & 32,9 $\pm$ 12,4 & 1904 $\pm$ 7112 & 4,64 $\pm$ 67,34 & 192,9 $\pm$ 944,9 \\
+\texttt{maze} & STC & 15/15 & 100,0 & 1244 $\pm$ 3512 & 229 $\pm$ 704 & 0,0 $\pm$ 0,0 & 1479 $\pm$ 4216 & 0,82 $\pm$ 2,63 & 125,5 $\pm$ 545,8 \\
+\texttt{maze} & Wavefront & 15/15 & 100,0 & 1516 $\pm$ 5089 & 336 $\pm$ 1133 & 25,4 $\pm$ 12,9 & 1852 $\pm$ 6222 & 3,20 $\pm$ 14,23 & 201,2 $\pm$ 1003,3 \\
+\midrule
+\texttt{room} & BA* & 15/15 & 100,0 & 3824 $\pm$ 14486 & 278 $\pm$ 388 & 7,1 $\pm$ 6,4 & 4135 $\pm$ 15270 & 9,38 $\pm$ 30,74 & 357,4 $\pm$ 1682,2 \\
+\texttt{room} & STC & 15/15 & 100,0 & 3628 $\pm$ 13686 & 337 $\pm$ 432 & 0,0 $\pm$ 0,0 & 3919 $\pm$ 14689 & 2,62 $\pm$ 9,31 & 605,2 $\pm$ 2645,6 \\
+\texttt{room} & Wavefront & 15/15 & 100,0 & 3772 $\pm$ 14326 & 611 $\pm$ 748 & 5,1 $\pm$ 3,4 & 4441 $\pm$ 15505 & 11,68 $\pm$ 36,42 & 781,0 $\pm$ 3527,4 \\
+\bottomrule
+\end{tabular}}
+\end{table}
