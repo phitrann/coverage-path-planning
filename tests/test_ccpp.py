@@ -118,6 +118,38 @@ class CoverageTests(unittest.TestCase):
             with self.subTest(path=path), self.assertRaises(InvalidPath):
                 measure_path(grid, start, path)
 
+    def test_path_leaving_the_map_is_rejected(self):
+        grid = Grid(("..", ".."))
+        # Tọa độ âm: rows[-1] trong Python vẫn đọc được hàng cuối, nên phải bị chặn riêng.
+        for outside in ((-1, 0), (0, -1), (2, 0), (0, 2)):
+            with self.subTest(outside=outside), self.assertRaisesRegex(InvalidPath, "leaves the map"):
+                measure_path(grid, (0, 0), ((0, 0), outside, (0, 0)))
+
+    def test_start_on_wall_or_outside_is_rejected(self):
+        grid = Grid(("#.", ".."))
+        for start in ((0, 0), (-1, 0), (2, 0)):
+            with self.subTest(start=start), self.assertRaisesRegex(InvalidPath, "Start is outside"):
+                measure_path(grid, start, (start,))
+
+    def test_non_integer_steps_are_rejected(self):
+        grid = Grid(("..",))
+        for step in ((0, 1.0), (0, "1"), (0, True), [0, 1], (0, 1, 0), None):
+            with self.subTest(step=step), self.assertRaisesRegex(InvalidPath, "integer"):
+                measure_path(grid, (0, 0), ((0, 0), step, (0, 0)))
+
+    def test_diagonal_move_between_free_cells_is_rejected(self):
+        with self.assertRaisesRegex(InvalidPath, "four-neighbor"):
+            measure_path(Grid(("..", "..")), (0, 0), ((0, 0), (1, 1), (0, 0)))
+
+    def test_right_angle_counts_one_turn(self):
+        # Đông, Nam (rẽ 90° = 1), Bắc (quay đầu = 2), Tây (rẽ 90° = 1).
+        path = ((0, 0), (0, 1), (1, 1), (0, 1), (0, 0))
+        metrics = measure_path(Grid(("..", "#.")), (0, 0), path)
+        self.assertEqual(metrics.turns_90, 4)
+        # Vòng 2x2: ba góc 90°, không tính hướng xuất phát.
+        loop = ((0, 0), (0, 1), (1, 1), (1, 0), (0, 0))
+        self.assertEqual(measure_path(Grid(("..", "..")), (0, 0), loop).turns_90, 3)
+
     def test_exact_solver_size_limit(self):
         with self.assertRaisesRegex(ValueError, f"at most {MAX_EXACT_CELLS}"):
             solve_exact(Grid(("." * (MAX_EXACT_CELLS + 1),)), (0, 0))
