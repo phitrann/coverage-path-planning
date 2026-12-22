@@ -38,7 +38,7 @@ Một vấn đề thực nghiệm quan trọng là các bản đồ MovingAI g�
 \end{table}
 
 \subsection{Quy chuẩn đo đạc, thống kê và tái lập}
-Toàn bộ khung thực nghiệm được cài đặt thuần bằng thư viện chuẩn \textbf{Python 3.10+} (kiểm chứng trên \texttt{Python 3.12.14}, macOS arm64, chip Apple M5, 10 lõi CPU, 16\,GB RAM; cấu hình phần cứng và phiên bản Python được ghi tự động vào \texttt{environment.json}). Mọi thuật toán tuân theo cùng giao diện \texttt{plan(grid, start) -> path} và dùng chung điểm xuất phát \texttt{start} cố định trong manifest.
+Toàn bộ khung thực nghiệm được cài đặt thuần bằng thư viện chuẩn \textbf{Python 3.10+} (kết quả đo trên \texttt{Python 3.12.14}; bộ kiểm thử cũng đạt trên Python 3.10; macOS arm64, chip Apple M5, 10 lõi CPU, 16\,GB RAM; cấu hình phần cứng và phiên bản Python được ghi tự động vào \texttt{environment.json}). Mọi thuật toán tuân theo cùng giao diện \texttt{plan(grid, start) -> path} và dùng chung điểm xuất phát \texttt{start} cố định trong manifest.
 \begin{itemize}
     \item \sloppy\textbf{Tách phép đo runtime và bộ nhớ đỉnh:} thời gian tính được đo bằng \texttt{time.perf\_counter\_ns()} khi \texttt{tracemalloc} tắt để không chịu chi phí theo dõi cấp phát; bộ nhớ đỉnh (\texttt{peak\_memory\_kb}) được đo bằng một lượt gọi \texttt{tracemalloc} riêng cho từng cặp (\emph{case}, \emph{planner}).
     \item \textbf{Cố định seed và số lần lặp:} seed gốc \texttt{20261210} được cấp phát tường minh theo công thức $\text{seed} + i\cdot R + r$ qua mô-đun \texttt{random}. Các thuật toán tất định chạy lặp để giảm nhiễu đo runtime; các biến thể ngẫu nhiên (tối ưu cây khung bằng đổi cạnh ngẫu nhiên) chạy $\ge 30$ lần/instance và báo cáo \textbf{median + IQR}.
@@ -49,7 +49,7 @@ Toàn bộ khung thực nghiệm được cài đặt thuần bằng thư viện
 \subsection{Thuật toán tìm nghiệm tối ưu chính xác (Exact A* Solver)}
 \label{sec:exact-astar}
 
-Để tính \emph{optimality gap} theo yêu cầu bài toán mà không chỉ dựa vào các lưới cực nhỏ, chúng tôi thiết kế bộ giải chính xác \texttt{ccpp/exact.py} dựa trên tìm kiếm \textbf{A*} trên không gian trạng thái nén bitmask và đối chứng trực tiếp với phiên bản Dijkstra không heuristic ($h \equiv 0$).
+Để tính \emph{optimality gap} trên các lưới tối đa 16 ô, chúng tôi cài bộ giải chính xác \texttt{ccpp/exact.py} dựa trên tìm kiếm \textbf{A*} trên không gian trạng thái nén bitmask và đối chứng trực tiếp với phiên bản Dijkstra không heuristic ($h \equiv 0$).
 
 \paragraph{Không gian trạng thái.}
 Đánh số các ô tới được $V = \{0,\dots,N-1\}$ với chỉ số xuất phát $s$. Mỗi trạng thái là bộ ba
@@ -122,4 +122,10 @@ Xét một hành trình hoàn thiện bất kỳ $P$ đi từ trạng thái $\si
 Kết hợp (2) và (3) với $\lambda \ge 0$, ta có $h(\sigma) = L_{\text{LB}} + \lambda T_{\text{LB}} \le L(P) + \lambda T_{90}(P)$ với mọi đường hoàn thiện $P$, do đó $h(\sigma) \le h^*(\sigma)$. Vì $G$ hữu hạn liên thông, mỗi cạnh có chi phí dương $\ge 1$, và thuật toán cho phép cập nhật lại trạng thái khi tìm thấy $g' < \mathrm{best}[\sigma']$, theo định lý tối ưu của A*~\cite{hart1968formal}, trạng thái đích đầu tiên lấy ra khỏi $Q$ có chi phí đúng bằng $J_\lambda^*$. \hfill $\square$
 
 \paragraph{Độ phức tạp.}
-Số trạng thái tối đa là $O(N \cdot 2^N)$ với bậc ra tối đa $4$, nên độ phức tạp trường hợp xấu nhất là $O(N \cdot 2^N \log(N \cdot 2^N))$ về thời gian và $O(N \cdot 2^N)$ về bộ nhớ. Nhờ bộ đệm $\mathrm{MST}(U)$ theo bitmask $U$ và cắt tỉa của $h(\sigma)$, số trạng thái mở rộng thực tế giảm hàng chục lần so với Dijkstra (xem Mục~\ref{sec:exact-results}), cho phép giải chính xác tới $N = 16$ ô trong vài mili-giây.
+Có $O(N \cdot 2^N)$ trạng thái, mỗi trạng thái có tối đa 4 bước đi tiếp. Chi phí gồm ba phần:
+\begin{itemize}
+    \item \textbf{Hàng đợi ưu tiên (binary heap).} Mỗi thao tác tốn $O(\log(N \cdot 2^N)) = O(N)$, nên tổng là $O(N^2 \cdot 2^N)$.
+    \item \textbf{Cây khung nhỏ nhất.} Thuật toán Prim tốn $O(N^2)$ cho mỗi tập $U$ và kết quả được lưu lại theo bitmask, nên tổng là $O(N^2 \cdot 2^N)$.
+    \item \textbf{Các cận khoảng cách trong $h(\sigma)$.} Mỗi trạng thái duyệt các ô của $U$ trong $O(N)$, nên tổng cũng là $O(N^2 \cdot 2^N)$.
+\end{itemize}
+Thời gian trong trường hợp xấu nhất vì vậy là $O(N^2 \cdot 2^N)$. Bộ nhớ là $O(N \cdot 2^N)$. Trên sáu lưới có $N \ge 9$, heuristic giảm số trạng thái mở rộng từ $9$ đến $286{,}5$ lần so với Dijkstra, và lưới $16$ ô được giải trong khoảng $2$\,ms (Mục~\ref{sec:exact-results}).

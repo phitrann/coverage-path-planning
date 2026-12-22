@@ -91,8 +91,8 @@ def render_exact_svg(
             if red:
                 badge_y = min(ay, dy) - 20
                 parts.append(
-                    f'<text x="{cx:.1f}" y="{max(top + 10, badge_y):.2f}" text-anchor="middle" '
-                    f'font-size="10" font-weight="700" fill="#B45309">-{float(red):.1f}×</text>'
+                    f'<text x="{cx:.1f}" y="{max(top, badge_y):.2f}" text-anchor="middle" '
+                    f'font-size="10" font-weight="700" fill="#B45309">giảm {float(red):.1f}×</text>'
                 )
 
         label = f"{row['case']}"

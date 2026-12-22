@@ -50,9 +50,9 @@ Thêm một cạnh ngoài cây tạo ra đúng một chu trình, và bỏ một 
 \end{algorithm}
 
 \begin{itemize}
-    \item \textbf{Tính đúng.} Sau mỗi lần đổi, $\mathcal{T}$ vẫn là cây khung và số lượt quay không tăng. Thuật toán dừng sau đúng $K B$ lần thử. Nó không bảo đảm đạt số lượt quay tối thiểu.
+    \item \textbf{Tính đúng.} Sau mỗi lần đổi, $\mathcal{T}$ vẫn là cây khung và số lượt quay không tăng. Thuật toán dừng sau tối đa $K B$ lần thử. Nó không bảo đảm đạt số lượt quay tối thiểu.
     \item \textbf{Độ phức tạp.} Mỗi lần thử duyệt đường đi $C$, tốn $O(|C|)$ với $|C| < B$. Thời gian trong trường hợp xấu nhất là $O(K B^2)$ và bộ nhớ là $O(B)$.
-    \item \textbf{Cây ban đầu.} Chúng tôi thử cây DFS và \emph{cây thẳng}. Cây thẳng được dựng bằng Kruskal, ưu tiên mọi cạnh ngang rồi mới tới cạnh dọc hoặc ngược lại, và giữ phương án quay ít hơn.
+    \item \textbf{Cây ban đầu.} Chúng tôi thử cây DFS và \emph{cây thẳng}. Cây thẳng được dựng bằng Kruskal, ưu tiên mọi cạnh ngang rồi mới tới cạnh dọc hoặc ngược lại, và giữ phương án quay ít hơn. Đồ thị siêu ô có tối đa $2B$ cạnh, nên sắp xếp cạnh và gộp thành phần bằng union-find (có nén đường đi) tốn $O(B \log B)$.
 \end{itemize}
 
 \paragraph{Ablation.}

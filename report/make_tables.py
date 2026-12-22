@@ -7,6 +7,8 @@ from pathlib import Path
 from statistics import median
 
 from ccpp.analyze import load_summary
+from ccpp.cases import load_cases
+from ccpp.exact import solve_exact
 from ccpp.stats import wilcoxon_signed_rank
 
 FINAL, T10, HERE = Path("out/final"), Path("out/t10"), Path(__file__).parent
@@ -14,6 +16,7 @@ PLANNERS = ("STC", "Wavefront", "BA*")
 VARIANTS = ("dfs", "dfs_x1", "dfs_x5", "dfs_x20", "line", "line_x5", "line_x20")
 FAMILIES = ("room", "maze")
 SIZES = ("32", "64", "128")
+EXACT_REPEATS = 21
 
 
 def num(x: float, digits: int = 0) -> str:
@@ -40,12 +43,30 @@ def paired(rows, a: str, b: str, family: str, metric: str):
     return ([float(rows[a, c][metric]) for c in cases], [float(rows[b, c][metric]) for c in cases])
 
 
+def exact_ablation() -> None:
+    """Đo lại Exact A* và Dijkstra tại chỗ: mỗi ca chỉ mất vài mili-giây hoặc ít hơn nên cần median của nhiều lần đo."""
+    body = []
+    for case in sorted(load_cases(Path("manifests/tiny_exact.json")), key=lambda c: len(c.grid.reachable(c.start))):
+        runs = {m: [solve_exact(case.grid, case.start, method=m) for _ in range(EXACT_REPEATS)] for m in ("astar", "dijkstra")}
+        (astar, dijkstra), ms = (runs[m][0] for m in runs), [median(r.runtime_ms for r in runs[m]) for m in runs]
+        assert astar.cost == dijkstra.cost
+        cells = [str(len(case.grid.reachable(case.start))), str(astar.cost), str(astar.expanded),
+                 f"{dijkstra.expanded:,}".replace(",", "."), num(dijkstra.expanded / astar.expanded, 1) + r"$\times$",
+                 *(num(t, 2) if t >= 0.01 else "$<$0,01" for t in ms)]
+        body.append(rf"\texttt{{{case.name}}} & " + " & ".join(cells) + r" \\")
+    table("exact_ablation", r"Đối chứng Exact A* và Dijkstra ($h \equiv 0$) trên \texttt{tiny\_exact.json} với $\lambda = 1$. "
+          rf"Thời gian là median của {EXACT_REPEATS} lần đo.", "l r r r r r r r",
+          [r"\textbf{Bản đồ} & $N$ & $J_1^*$ & \textbf{Node A*} & \textbf{Node Dijk.} & \textbf{Giảm node} "
+           r"& \textbf{A* (ms)} & \textbf{Dijk. (ms)} \\"], body)
+
+
 def main() -> None:
     (HERE / "tables").mkdir(exist_ok=True)
     for name in ("main_benchmark", "unrefined", "partial_block", "exact_gap"):
         shutil.copy(FINAL / "latex_tables" / f"tab_{name}.tex", HERE / "tables" / f"{name}.tex")
-    for name in ("runtime_loglog", "path_room-32-01", "path_raw-8room-32"):
+    for name in ("runtime_loglog", "path_room-32-01", "path_raw-8room-32", "exact_expansions"):
         shutil.copy(FINAL / "figs_pdf" / f"{name}.pdf", HERE / "figs")
+    exact_ablation()
 
     report, raw = load(FINAL / "report" / "summary.csv"), load(FINAL / "unrefined" / "summary.csv")
     body = []

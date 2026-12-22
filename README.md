@@ -114,11 +114,9 @@ Tất cả `.map` trong `data/movingai/` là bản đồ gốc chưa chỉnh s�
 
 ```sh
 python3 -m ccpp.run --cases manifests/tiny_exact.json --out out/tiny_exact \
-  --repeats 1 --exact-method both --exact-max-cells 12 --save-paths
-python3 -m ccpp.run --cases manifests/tiny_exact.json --out out/tiny_exact_16 \
-  --repeats 1 --exact-method astar --exact-max-cells 16 --save-paths
+  --repeats 1 --exact-method both --save-paths
 python3 -m ccpp.analyze out/tiny_exact/summary.csv --out out/tiny_exact/analysis
-python3 -m ccpp.plot_paths out/tiny_exact_16/paths.json --all --out out/tiny_exact_16/figs
+python3 -m ccpp.plot_paths out/tiny_exact/paths.json --all --out out/tiny_exact/figs
 ```
 
 ### Profiling hiệu năng

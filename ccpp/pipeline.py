@@ -137,28 +137,16 @@ def main() -> int:
     svg_dir.mkdir(parents=True, exist_ok=True)
     tex_dir.mkdir(parents=True, exist_ok=True)
 
-    # 1. Exact A* vs Dijkstra comparison (N <= 12) + Exact A* up to N = 16
-    _run_suite(
-        args.manifests_dir / "tiny_exact.json",
-        planners,
-        out_root / "tiny_cmp_12",
-        repeats=1,
-        seed=args.seed,
-        turn_weight=args.turn_weight,
-        export_paths=False,
-        exact_method="both",
-        exact_max_cells=12,
-        execution_model=DEFAULT_EXECUTION_MODEL,
-    )
+    # 1. Exact A* vs Dijkstra on the 10 tiny grids (N <= 16)
     _, tiny_paths = _run_suite(
         args.manifests_dir / "tiny_exact.json",
         planners,
-        out_root / "tiny_exact_16",
+        out_root / "tiny_exact",
         repeats=1,
         seed=args.seed,
         turn_weight=args.turn_weight,
         export_paths=True,
-        exact_method="astar",
+        exact_method="both",
         exact_max_cells=16,
         execution_model=DEFAULT_EXECUTION_MODEL,
     )
@@ -205,20 +193,14 @@ def main() -> int:
         execution_model=DEFAULT_EXECUTION_MODEL,
     )
 
-    # 4. Statistical analysis on report set + exact ablation on tiny_cmp_12
+    # 4. Statistical analysis on report set + exact ablation on tiny_exact
     analysis_dir = out_root / "analysis"
     analysis_dir.mkdir(parents=True, exist_ok=True)
     report_summary_rows = load_summary(out_root / "report" / "summary.csv")
     wilcoxon_rows = compute_wilcoxon_table(report_summary_rows)
     sens_rows, crossover_rows = compute_sensitivity(report_summary_rows, DEFAULT_LAMBDAS)
     slope_rows = compute_scaling_slopes(report_summary_rows)
-    exact_rows_12 = compute_exact_ablation(load_summary(out_root / "tiny_cmp_12" / "summary.csv"))
-    exact_rows_16 = compute_exact_ablation(load_summary(out_root / "tiny_exact_16" / "summary.csv"))
-    exact_merged = list(exact_rows_12)
-    seen_exact = {r["case"] for r in exact_merged}
-    for r in exact_rows_16:
-        if r["case"] not in seen_exact:
-            exact_merged.append(r)
+    exact_rows = compute_exact_ablation(load_summary(out_root / "tiny_exact" / "summary.csv"))
 
     write_csv(analysis_dir / "stats_wilcoxon.csv", wilcoxon_rows)
     for suite in ("report", "unrefined"):
@@ -229,7 +211,7 @@ def main() -> int:
     write_csv(analysis_dir / "sensitivity_lambda.csv", sens_rows)
     write_csv(analysis_dir / "crossovers.csv", crossover_rows)
     write_csv(analysis_dir / "scaling_slopes.csv", slope_rows)
-    write_csv(analysis_dir / "exact_ablation.csv", exact_merged)
+    write_csv(analysis_dir / "exact_ablation.csv", exact_rows)
 
     # 5. Figures (SVG + vector PDF + 220-DPI PNG)
     (svg_dir / "runtime_loglog.svg").write_text(
@@ -244,7 +226,7 @@ def main() -> int:
             ),
             encoding="utf-8",
         )
-    if exact_merged:
+    if exact_rows:
         (svg_dir / "exact_expansions.svg").write_text(
             render_exact_svg(analysis_dir / "exact_ablation.csv"),
             encoding="utf-8",
@@ -284,7 +266,7 @@ def main() -> int:
         render_partial_block_table(out_root / "partial_block" / "summary.csv"), encoding="utf-8"
     )
     (tex_dir / "tab_exact_gap.tex").write_text(
-        render_exact_gap_table(out_root / "tiny_exact_16" / "summary.csv"), encoding="utf-8"
+        render_exact_gap_table(out_root / "tiny_exact" / "summary.csv"), encoding="utf-8"
     )
 
     # 7. Dedicated cProfile pass on tuning.json
@@ -309,7 +291,7 @@ def main() -> int:
     print(
         f"Pipeline finished in {out_root}: "
         f"{len(list(svg_dir.glob('*.svg')))} SVGs ({converted} converted to PDF/PNG), "
-        f"5 LaTeX tables, {len(exact_merged)} exact cases, {len(slope_rows)} scaling fits."
+        f"5 LaTeX tables, {len(exact_rows)} exact cases, {len(slope_rows)} scaling fits."
     )
     return 0
 

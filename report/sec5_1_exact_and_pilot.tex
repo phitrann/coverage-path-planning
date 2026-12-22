@@ -12,35 +12,18 @@ Trước khi đánh giá ba thuật toán chính, chúng tôi kiểm chứng đ�
 
 \begin{itemize}
     \item \textbf{Kiểm chứng tính tay trên lưới $2\times 2$ (\texttt{square-4}):} tour khép kín tối ưu đi vòng quanh $4$ ô mất $4$ bước và $3$ lượt quay $90^\circ$ (hướng đầu tự do), cho $J_1^* = 4 + 1\cdot 3 = 7$. Thuật toán tham chiếu DFS đi $6$ bước và $6$ đơn vị quay ($J_1 = 12$), tương ứng \emph{optimality gap} $71{,}4\%$.
-    \item \textbf{Kiểm chứng tính tay trên lưới $4\times 4$ (\texttt{square-16}):} tồn tại chu trình Hamilton độ dài $L^* = 16$ với ít nhất $7$ lượt quay $90^\circ$ (8 góc trên đa giác trực giao khép kín trừ $1$ góc tự do tại điểm xuất phát), cho $J_1^* = 16 + 7 = 23$. Exact A* tìm ra đúng $J_1^* = 23$ sau chỉ \textbf{142 trạng thái mở rộng} trong \textbf{2,66\,ms} trên không gian trạng thái $4 \times 16 \times 2^{16} \approx 4{,}19 \times 10^6$ trạng thái.
+    \item \textbf{Kiểm chứng tính tay trên lưới $4\times 4$ (\texttt{square-16}):} tồn tại chu trình Hamilton độ dài $L^* = 16$ với ít nhất $7$ lượt quay $90^\circ$ (8 góc trên đa giác trực giao khép kín trừ $1$ góc tự do tại điểm xuất phát), cho $J_1^* = 16 + 7 = 23$. Exact A* tìm ra đúng $J_1^* = 23$ sau khi mở rộng $142$ trạng thái, trên tổng số khoảng $4 \times 16 \times 2^{16} \approx 4{,}19 \times 10^6$ trạng thái.
 \end{itemize}
 
-Bảng~\ref{tab:exact-ablation} trình bày đối chứng trực tiếp giữa Exact A* và Dijkstra thuần ($h \equiv 0$) đo thực tế trên \texttt{Python 3.12.14} (trên các ca $N \le 12$ chạy song song bằng \texttt{-{}-exact-method both}, cùng kết quả $N = 14, 16$ của A*).
+Bảng~\ref{tab:exact_ablation} so sánh Exact A* với Dijkstra ($h \equiv 0$) trên cả 10 lưới.
 
-\begin{table}[htbp]
-\centering
-\caption{Đối chứng Exact A* và Dijkstra ($h \equiv 0$) trên \texttt{manifests/tiny\_exact.json} ($\lambda = 1$, Python 3.12.14).}
-\label{tab:exact-ablation}
-\footnotesize
-\begin{tabular}{l r r r r r r r}
-\toprule
-\textbf{Bản đồ} & $N$ & $J_1^*$ & \textbf{Node A*} & \textbf{Node Dijk.} & \textbf{Giảm node} & \textbf{A* (ms)} & \textbf{Dijk. (ms)} \\
-\midrule
-\texttt{corridor-3}      & 3  & 6  & 5   & 6     & 1,20$\times$  & 0,15 & 0,02 \\
-\texttt{square-4}        & 4  & 7  & 5   & 14    & 2,80$\times$  & 0,08 & 0,03 \\
-\texttt{rect-6}          & 6  & 9  & 7   & 42    & 6,00$\times$  & 0,11 & 0,07 \\
-\texttt{dead-end-T-8}    & 8  & 20 & 22  & 104   & 4,73$\times$  & 0,16 & 0,12 \\
-\texttt{room-9}          & 9  & 16 & 41  & 740   & 18,05$\times$ & 0,43 & 1,12 \\
-\texttt{narrow-door-9}   & 9  & 19 & 25  & 224   & 8,96$\times$  & 0,25 & 0,27 \\
-\texttt{rect-12}         & 12 & 19 & 67  & 4.026 & 60,09$\times$ & 0,90 & 7,19 \\
-\texttt{L-room-12}       & 12 & 17 & 17  & 1.609 & 94,65$\times$ & 0,34 & 2,39 \\
-\texttt{pillar-room-14}  & 14 & 25 & 170 & ---   & ---           & 1,58 & ---  \\
-\texttt{square-16}       & 16 & 23 & 142 & ---   & ---           & 2,66 & ---  \\
-\bottomrule
-\end{tabular}
-\end{table}
+\input{tables/exact_ablation}
 
-Kết quả cho thấy trên mọi ca kiểm chứng ($N \le 12$), A* luôn cho cùng nghiệm $J_1^*$ với Dijkstra (xác nhận thực nghiệm tính khả chấp), đồng thời mức cắt tỉa tăng mạnh theo $N$: từ $2{,}8\times$ trên lưới $2\times 2$ lên \textbf{60,09$\times$} trên \texttt{rect-12} (nhanh hơn $7{,}98\times$) và \textbf{94,65$\times$} trên \texttt{L-room-12} (nhanh hơn $6{,}98\times$). Trên các lưới rất nhỏ ($N \le 6$), chi phí tính trước $\mathrm{MST}(U)$ khiến thời gian tuyệt đối của A* nhỉnh hơn Dijkstra không đáng kể ($\sim 0{,}1\,\text{ms}$), nhưng ngay từ $N \ge 9$ A* vượt trội cả về số node mở rộng lẫn thời gian chạy (Hình~\ref{fig:exact-expansions}). Hình~\ref{fig:path-square16} minh họa trực quan sự khác biệt giữa tour tối ưu $J_1^* = 23$ ($0\%$ overlap) và DFS tham chiếu ($J_1 = 46$) trên lưới $4\times 4$.
+A* và Dijkstra cho cùng $J_1^*$ trên cả 10 lưới, phù hợp với chứng minh tính khả chấp ở Mục~\ref{sec:exact-astar}. A* luôn mở rộng ít trạng thái hơn (Hình~\ref{fig:exact-expansions}). Mức giảm lớn nhất là $286{,}5$ lần trên \texttt{square-16}, nhưng không chỉ phụ thuộc $N$: \texttt{pillar-room-14} chỉ giảm $34{,}6$ lần.
+
+Về thời gian, heuristic chỉ có lợi rõ khi lưới đủ lớn. Trên bốn lưới có $N \ge 12$, A* nhanh hơn khoảng $5$ đến $35$ lần. Trên sáu lưới có $N \le 9$, cả hai đều chạy dưới $1$\,ms. Dijkstra nhanh hơn trên bốn lưới nhỏ nhất, vì mỗi trạng thái của A* tốn thêm thời gian tính heuristic. Thời gian ở nhóm này dao động giữa các lần đo, nên chênh lệch nhỏ không có ý nghĩa.
+
+Hình~\ref{fig:path-square16} so sánh tour tối ưu ($J_1^* = 23$, overlap $0\%$) với DFS tham chiếu ($J_1 = 46$) trên lưới $4\times 4$.
 
 \begin{figure}[htbp]
 \centering

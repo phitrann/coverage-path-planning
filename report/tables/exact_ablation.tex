@@ -1,0 +1,22 @@
+\begin{table}[htbp]
+\centering
+\caption{Đối chứng Exact A* và Dijkstra ($h \equiv 0$) trên \texttt{tiny\_exact.json} với $\lambda = 1$. Thời gian là median của 21 lần đo.}
+\label{tab:exact_ablation}
+\footnotesize
+\begin{tabular}{l r r r r r r r}
+\toprule
+\textbf{Bản đồ} & $N$ & $J_1^*$ & \textbf{Node A*} & \textbf{Node Dijk.} & \textbf{Giảm node} & \textbf{A* (ms)} & \textbf{Dijk. (ms)} \\
+\midrule
+\texttt{corridor-3} & 3 & 6 & 5 & 6 & 1,2$\times$ & 0,02 & $<$0,01 \\
+\texttt{square-4} & 4 & 7 & 5 & 14 & 2,8$\times$ & 0,03 & 0,01 \\
+\texttt{rect-6} & 6 & 9 & 7 & 42 & 6,0$\times$ & 0,05 & 0,03 \\
+\texttt{dead-end-T-8} & 8 & 20 & 22 & 104 & 4,7$\times$ & 0,07 & 0,06 \\
+\texttt{room-9} & 9 & 16 & 41 & 740 & 18,0$\times$ & 0,22 & 0,63 \\
+\texttt{narrow-door-9} & 9 & 19 & 25 & 224 & 9,0$\times$ & 0,11 & 0,15 \\
+\texttt{rect-12} & 12 & 19 & 67 & 4.026 & 60,1$\times$ & 0,51 & 4,59 \\
+\texttt{L-room-12} & 12 & 17 & 17 & 1.609 & 94,6$\times$ & 0,18 & 1,55 \\
+\texttt{pillar-room-14} & 14 & 25 & 170 & 5.885 & 34,6$\times$ & 1,09 & 5,69 \\
+\texttt{square-16} & 16 & 23 & 142 & 40.680 & 286,5$\times$ & 1,83 & 63,28 \\
+\bottomrule
+\end{tabular}
+\end{table}

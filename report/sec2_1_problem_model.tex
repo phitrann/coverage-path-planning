@@ -48,7 +48,7 @@ Bám sát khung đánh giá CCPP cho một robot, mỗi lời giải hợp lệ 
     T_{\text{exec}}(P) = L(P)\,t_{\text{move}} + T_{90}(P)\,t_{\text{turn}}, \qquad
     E(P) = L(P)\,e_{\text{move}} + T_{90}(P)\,e_{\text{turn}},
     \]
-    với tham số mặc định $t_{\text{move}} = 1{,}0\,\text{s/ô}$, $t_{\text{turn}} = 1{,}0\,\text{s/lượt }90^\circ$, $e_{\text{move}} = 1{,}0\,\text{J/ô}$ và $e_{\text{turn}} = 1{,}5\,\text{J/lượt }90^\circ$ (phản ánh tổn hao hãm--xoay--tăng tốc lớn hơn đi thẳng).
+    với tham số mặc định $t_{\text{move}} = 1{,}0\,\text{s/ô}$, $t_{\text{turn}} = 1{,}0\,\text{s/lượt }90^\circ$, $e_{\text{move}} = 1{,}0\,\text{J/ô}$ và $e_{\text{turn}} = 1{,}5\,\text{J/lượt }90^\circ$. Đây là các giá trị giả định của nhóm, không đo trên robot thật; $e_{\text{turn}} > e_{\text{move}}$ thể hiện giả định rằng hãm, xoay và tăng tốc tốn năng lượng hơn đi thẳng một ô.
     \item \textbf{Thời gian tính và bộ nhớ đỉnh:} thời gian chạy thuật toán $t_{\text{cpu}}$ (đo bằng \texttt{perf\_counter\_ns} trước bước kiểm định) và bộ nhớ đỉnh trên heap Python (\texttt{tracemalloc}, đo ở một lượt tách riêng để không làm nhiễu $t_{\text{cpu}}$).
 \end{enumerate}
 
