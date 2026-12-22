@@ -14,6 +14,7 @@ https://www.overleaf.com/project/6b2804d025d180768b16751d/share#25d822028444e573
 | `sec5_1_exact_and_pilot.tex` | Mục 5.1 — Kiểm chứng Exact A* so với Dijkstra | Hoàn chỉnh |
 | `sec5_2_benchmark.tex` | Mục 5.2 — So sánh STC, Wavefront và BA* | Bản nháp, số liệu từ `out/final` |
 | `sec5_3_tree_exchange.tex` | Mục 5.3 — Đổi cạnh cây khung để giảm lượt quay | Bản nháp, số liệu từ `out/t10` |
+| `sec5_4_vs_papers.tex` | Mục 5.4 — So sánh với các bài báo gốc | Bản nháp |
 | `sec6_conclusion.tex` | Mục 6 — Kết luận và giới hạn | Bản nháp |
 | `tables/`, `figs/` | Bảng và hình của Mục 5, sinh bằng `python3 -m report.make_tables` | Upload cả hai thư mục |
 
@@ -39,6 +40,7 @@ https://www.overleaf.com/project/6b2804d025d180768b16751d/share#25d822028444e573
    \input{report/sec5_1_exact_and_pilot}
    \input{report/sec5_2_benchmark}
    \input{report/sec5_3_tree_exchange}
+   \input{report/sec5_4_vs_papers}
    \input{report/sec6_conclusion}
    ```
 4. Khai báo tài liệu tham khảo ở cuối `main.tex`:
