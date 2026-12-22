@@ -103,6 +103,36 @@ def tour_turns(mask) -> int:
     return sum(TURNS[m] for m in mask.values())
 
 
+def change_in_turns(graph, mask, a, b) -> int:
+    """Số lần quay thay đổi nếu thêm (hoặc bỏ) cạnh cây (a, b). Chỉ hai siêu ô a và b bị ảnh hưởng."""
+    return (TURNS[mask[a] ^ 1 << graph[a][b]] - TURNS[mask[a]]
+            + TURNS[mask[b] ^ 1 << graph[b][a]] - TURNS[mask[b]])
+
+
+def flip(graph, mask, a, b) -> None:
+    """Thêm cạnh cây (a, b) vào mask nếu chưa có, bỏ đi nếu đang có."""
+    mask[a] ^= 1 << graph[a][b]
+    mask[b] ^= 1 << graph[b][a]
+
+
+def climb(parent, u: Cell, v: Cell) -> tuple[list[Cell], list[Cell]]:
+    """Đường trong cây từ u tới v, chia hai nhánh gặp nhau ở tổ tiên chung gần nhất.
+
+    Mỗi ô c trong hai nhánh đại diện cho cạnh (c, parent[c]). Leo luân phiên từ hai phía nên thời gian
+    luôn tỉ lệ với độ dài đường đi, không phụ thuộc độ sâu của cây.
+    """
+    branches, index, side = ([u], [v]), {u: 0, v: 0}, 0
+    while True:
+        p = parent[branches[side][-1]]
+        if p in index:  # gặp nhánh bên kia: bỏ phần của nhánh đó từ p trở lên
+            del branches[1 - side][index[p]:]
+            return branches
+        if p is not None:
+            index[p] = len(branches[side])
+            branches[side].append(p)
+        side = 1 - side
+
+
 def exchange(graph, parent, trials: int, rng=random) -> dict[Cell, Cell | None]:
     """Đổi cạnh cây: thêm một cạnh ngoài cây, bỏ cạnh tốt nhất trên chu trình; nhận nếu không tăng số lần quay."""
     parent = dict(parent)
@@ -112,53 +142,26 @@ def exchange(graph, parent, trials: int, rng=random) -> dict[Cell, Cell | None]:
         return parent
     for _ in range(trials):
         u, v = rng.choice(edges)
-        if parent[u] == v or parent[v] == u:
+        if parent[u] == v or parent[v] == u:  # đã là cạnh cây
             continue
-        # Leo đồng thời từ u và v tới tổ tiên chung; up[i] giữ các đỉnh con của cạnh trên mỗi nhánh.
-        up, seen, at = ([], []), ({u}, {v}), [u, v]
-        side = 0
-        while True:
-            if at[side] is not None:
-                if at[side] in seen[1 - side]:
-                    meet = at[side]
-                    break
-                up[side].append(at[side])
-                at[side] = parent[at[side]]
-                if at[side] is not None:
-                    seen[side].add(at[side])
-            side = 1 - side
-        for s in (0, 1):
-            if meet in up[s]:
-                del up[s][up[s].index(meet):]
-
-        before = TURNS[mask[u]] + TURNS[mask[v]]
-        mask[u] ^= 1 << graph[u][v]
-        mask[v] ^= 1 << graph[v][u]
-        added = TURNS[mask[u]] + TURNS[mask[v]] - before
-        best = None
-        for s in (0, 1):
-            for c in up[s]:
-                p = parent[c]
-                delta = (TURNS[mask[c] ^ 1 << graph[c][p]] - TURNS[mask[c]]
-                         + TURNS[mask[p] ^ 1 << graph[p][c]] - TURNS[mask[p]])
-                if best is None or delta < best[0]:
-                    best = delta, s, c
-        delta, s, cut = best
-        if added + delta > 0:
-            mask[u] ^= 1 << graph[u][v]
-            mask[v] ^= 1 << graph[v][u]
+        # Thêm (u, v). Chu trình vừa tạo gồm (u, v) và đường trong cây từ u tới v.
+        branches = climb(parent, u, v)
+        added = change_in_turns(graph, mask, u, v)
+        flip(graph, mask, u, v)
+        # Tìm cạnh nên bỏ nhất; bằng nhau thì lấy cạnh gặp trước, phía u trước phía v.
+        removed, side, i = min((change_in_turns(graph, mask, c, parent[c]), side, i)
+                               for side in (0, 1) for i, c in enumerate(branches[side]))
+        if added + removed > 0:  # tệ hơn cây cũ: hoàn lại
+            flip(graph, mask, u, v)
             continue
-        p = parent[cut]
-        mask[cut] ^= 1 << graph[cut][p]
-        mask[p] ^= 1 << graph[p][cut]
-        # Đảo chiều cha-con từ đầu cạnh mới tới cạnh bị bỏ.
-        node, new_parent = (u, v) if s == 0 else (v, u)
-        while True:
-            old = parent[node]
-            parent[node] = new_parent
-            if node == cut:
-                break
-            node, new_parent = old, node
+        cut = branches[side][i]
+        flip(graph, mask, cut, parent[cut])
+        # Bỏ (cut, cha của cut) làm nhánh từ u (hoặc v) tới cut rời khỏi gốc. Treo nhánh này vào đầu
+        # kia của cạnh mới bằng cách đảo chiều cha-con của từng ô trên nhánh.
+        new_parent = (v, u)[side]
+        for c in branches[side][:i + 1]:
+            parent[c] = new_parent
+            new_parent = c
     return parent
 
 
