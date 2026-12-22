@@ -43,6 +43,25 @@ class PlannerTests(unittest.TestCase):
                 with self.subTest(case=case.name, name=name):
                     self.assertGreaterEqual(measure_path(case.grid, case.start, plan(case.grid, case.start)).cost(1), optimum)
 
+    def test_narrow_door_between_two_rooms(self):
+        # Hai phòng 4x4. measure_path báo lỗi nếu đường đi va vào tường.
+        narrow = Grid(("....##....", "..........", "....##....", "....##...."))
+        wide = Grid(("..........", "..........", "....##....", "....##...."))
+        for grid in (narrow, wide):
+            for start in ((0, 0), (3, 9)):
+                for name, plan in FULL.items():
+                    with self.subTest(name=name, rows=grid.rows, start=start):
+                        self.assertTrue(measure_path(grid, start, plan(grid, start)).complete)
+        # STC đi trên siêu ô 2x2: kẹt ở phòng đầu khi cửa rộng 1 ô, qua được khi cửa rộng 2 ô.
+        self.assertEqual(measure_path(narrow, (0, 0), stc.plan(narrow, (0, 0))).unique_cells, 16)
+        self.assertTrue(measure_path(wide, (0, 0), stc.plan(wide, (0, 0))).complete)
+
+    def test_wavefront_rejects_invalid_start(self):
+        grid = Grid(("#.", ".."))
+        for start in ((0, 0), (-1, 0), (5, 5)):
+            with self.subTest(start=start), self.assertRaisesRegex(ValueError, "Start is outside"):
+                wavefront.plan(grid, start)
+
     def test_single_cell(self):
         for plan in (stc.plan, *FULL.values()):
             self.assertEqual(plan(Grid((".",)), (0, 0)), [(0, 0)])
