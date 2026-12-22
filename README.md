@@ -4,7 +4,7 @@ So sánh **STC**, **Wavefront** và **BA*** theo đủ 6 metric CCPP chuẩn (**
 
 ## Yêu cầu môi trường
 
-- **Python 3.10+** (đã kiểm chứng trên `Python 3.12.14`).
+- **Python 3.10+** (đã kiểm chứng trên `Python 3.12.14`; bộ kiểm thử cũng đạt trên 3.10). Kiểm tra bằng `python3 --version` trước khi chạy: `python3` có sẵn trên macOS có thể là 3.9 và sẽ báo `TypeError` khi nạp `stc_turns.py`. Khi đó tạo môi trường mới, ví dụ `uv venv -p 3.12 && source .venv/bin/activate`.
 - Toàn bộ lõi benchmark, solver tối ưu A*/Dijkstra, kiểm định thống kê và xuất biểu đồ SVG chỉ dùng **thư viện chuẩn Python** (xem `requirements.txt`, không cần cài thêm package ngoài).
 
 ## Chạy nhanh & kiểm thử
@@ -107,7 +107,7 @@ Tất cả `.map` trong `data/movingai/` là bản đồ gốc chưa chỉnh s�
 | `manifests/tiny_exact.json` | 10 (`3–16` ô) | Đo optimality gap và so sánh số node mở rộng **A* vs Dijkstra** (`--exact-method both`) |
 | `manifests/tuning.json` | 6 (`32, 64, 128`) | Tập chỉnh tham số độc lập (`8room_001`, `16room_001`, `maze512-1-1`, `maze512-2-1`) |
 | `manifests/report.json` | 30 (`32, 64, 128`, 5 `room` + 5 `maze`/mức) | Tập báo cáo chính, tinh chỉnh `2×2` bảo toàn cấu trúc MovingAI để STC/Wavefront/BA* cùng phủ 100% |
-| `manifests/partial_block.json` | 6 (`32, 64` cắt thô) | Tập stress-test cửa 1 ô / hành lang hẹp minh họa ô bị bỏ sót của STC (cận trên độ phủ 0%–88,8%, tính từ bản đồ) |
+| `manifests/partial_block.json` | 6 (`32, 64` cắt thô) | Tập stress-test cửa 1 ô / hành lang hẹp minh họa ô bị bỏ sót của STC (STC phủ 0,2%–88,8%) |
 | `manifests/unrefined.json` | 30 (`32, 64, 128`, 5 `room` + 5 `maze`/mức) | Cùng góc cắt với tập báo cáo nhưng không tinh chỉnh `2×2` (dời 2 vùng để không chồng nhau), kiểm tra kết luận có phụ thuộc cách dựng có lợi cho STC không |
 
 ### Chạy đối chứng Exact A* vs Dijkstra trên `tiny_exact.json`

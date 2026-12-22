@@ -6,7 +6,7 @@ import shutil
 from pathlib import Path
 from statistics import median
 
-from ccpp.analyze import load_summary
+from ccpp.analyze import DEFAULT_LAMBDAS, compute_sensitivity, load_summary
 from ccpp.cases import load_cases
 from ccpp.exact import solve_exact
 from ccpp.stats import wilcoxon_signed_rank
@@ -95,6 +95,19 @@ def main() -> None:
           r"$n=15$ mỗi dòng. $\Delta<0$ nghĩa là thuật toán đứng trước tốt hơn.", "l l l r r r r r r",
           [r"& & & \multicolumn{2}{c}{\textbf{$L$}} & \multicolumn{2}{c}{\textbf{$T_{90}$}} & \multicolumn{2}{c}{\textbf{$T_{\text{exec}}$ (s)}} \\",
            r"\textbf{Tập} & \textbf{Họ} & \textbf{Cặp} & $\Delta$ & $p$ & $\Delta$ & $p$ & $\Delta$ & $p$ \\"], body)
+
+    body = []
+    for family in FAMILIES:
+        rows, _ = compute_sensitivity([r for r in report.values() if r["family"] == family])
+        cost = {(r["planner"], r["lambda"]): r["mean_cost"] for r in rows}
+        for planner in PLANNERS:
+            cells = [rf"\textbf{{{num(cost[planner, lam])}}}" if cost[planner, lam] == min(cost[p, lam] for p in PLANNERS)
+                     else num(cost[planner, lam]) for lam in DEFAULT_LAMBDAS]
+            body.append(rf"\texttt{{{family}}} & {planner} & " + " & ".join(cells) + r" \\")
+    body.insert(len(PLANNERS), r"\midrule")
+    table("sensitivity", r"Chi phí trung bình $J_\lambda = L + \lambda T_{90}$ theo trọng số quay (15 bản đồ mỗi họ). "
+          r"Số in đậm là chi phí thấp nhất của họ tại mỗi $\lambda$.", "l l" + " r" * len(DEFAULT_LAMBDAS),
+          [r"\textbf{Họ} & \textbf{Thuật toán} & " + " & ".join(rf"$\lambda={f'{lam:g}'.replace('.', '{,}')}$" for lam in DEFAULT_LAMBDAS) + r" \\"], body)
 
     turns = {}
     for variant in VARIANTS:

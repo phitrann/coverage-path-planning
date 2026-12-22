@@ -1,0 +1,19 @@
+\begin{table}[htbp]
+\centering
+\caption{Chi phí trung bình $J_\lambda = L + \lambda T_{90}$ theo trọng số quay (15 bản đồ mỗi họ). Số in đậm là chi phí thấp nhất của họ tại mỗi $\lambda$.}
+\label{tab:sensitivity}
+\footnotesize
+\begin{tabular}{l l r r r r r r}
+\toprule
+\textbf{Họ} & \textbf{Thuật toán} & $\lambda=0$ & $\lambda=0{,}5$ & $\lambda=1$ & $\lambda=2$ & $\lambda=5$ & $\lambda=10$ \\
+\midrule
+\texttt{room} & STC & \textbf{6369} & \textbf{6613} & \textbf{6858} & \textbf{7347} & \textbf{8814} & \textbf{11259} \\
+\texttt{room} & Wavefront & 6666 & 7085 & 7504 & 8343 & 10857 & 15049 \\
+\texttt{room} & BA* & 6768 & 6995 & 7222 & 7676 & 9039 & 11310 \\
+\midrule
+\texttt{maze} & STC & \textbf{2223} & \textbf{2450} & \textbf{2676} & \textbf{3128} & \textbf{4484} & \textbf{6745} \\
+\texttt{maze} & Wavefront & 3095 & 3427 & 3759 & 4423 & 6414 & 9733 \\
+\texttt{maze} & BA* & 3182 & 3701 & 4220 & 5257 & 8370 & 13558 \\
+\bottomrule
+\end{tabular}
+\end{table}

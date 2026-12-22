@@ -112,6 +112,8 @@ class CoverageTests(unittest.TestCase):
             (start, (1, 1), start),
             (start, (0, 2), start),
             (start, start),
+            (start, (-1, 0), start),
+            (start, (0, 1.0), start),
         ):
             with self.subTest(path=path), self.assertRaises(InvalidPath):
                 measure_path(grid, start, path)

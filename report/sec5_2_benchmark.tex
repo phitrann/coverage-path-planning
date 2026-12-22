@@ -30,7 +30,9 @@ BA* quay ít hơn Wavefront trên cả 15 bản đồ và ít hơn STC trên 10 
 BA* quay nhiều hơn cả STC và Wavefront trên cả 15 bản đồ. Nguyên nhân nằm ở thứ tự ưu tiên bắc, nam, đông, tây. Trong hành lang ngang rộng 2 ô, sau mỗi bước sang đông, robot lại thấy ô phía bắc hoặc phía nam chưa phủ và rẽ vào đó. Trên hành lang $2\times 12$, BA* đi 34 bước với 23 lượt quay, còn STC và Wavefront chỉ cần 24 bước với 3 lượt quay. Trên hành lang dọc $12\times 2$, cả ba cho cùng kết quả 24 bước và 3 lượt quay.
 
 \paragraph{Đánh đổi theo trọng số quay.}
-Trên phòng, BA* đi dài hơn STC trung bình $398{,}9$ bước và quay ít hơn $34{,}8$ lượt. Chi phí $J_\lambda$ trung bình của BA* vì vậy chỉ thấp hơn STC khi $\lambda > 11{,}5$. So với Wavefront, ngưỡng này chỉ là $\lambda > 0{,}26$, nên BA* có $T_{\text{exec}}$ thấp hơn ngay ở mức mặc định $\lambda = 1$ ($p = 0{,}002$). Trên mê cung, trung bình BA* vừa đi dài hơn vừa quay nhiều hơn hai thuật toán kia, nên không có giá trị $\lambda \ge 0$ nào làm thứ hạng đảo chiều.
+Với mọi $\lambda$ đã quét từ $0$ đến $10$, STC có chi phí trung bình thấp nhất trên cả hai họ (Bảng~\ref{tab:sensitivity}). Trên phòng, BA* đi dài hơn STC trung bình $398{,}9$ bước và quay ít hơn $34{,}8$ lượt. Chi phí $J_\lambda$ trung bình của BA* vì vậy chỉ thấp hơn STC khi $\lambda > 11{,}5$. So với Wavefront, ngưỡng này chỉ là $\lambda > 0{,}26$, nên BA* có $T_{\text{exec}}$ thấp hơn ngay ở mức mặc định $\lambda = 1$ ($p = 0{,}002$). Trên mê cung, trung bình BA* vừa đi dài hơn vừa quay nhiều hơn hai thuật toán kia, nên không có giá trị $\lambda \ge 0$ nào làm thứ hạng đảo chiều.
+
+\input{tables/sensitivity}
 
 Năng lượng $E$ với tham số mặc định tương ứng $\lambda = 1{,}5$, nên thứ hạng giống $T_{\text{exec}}$. Trên phòng, median của STC, BA* và Wavefront lần lượt là $4095{,}5$, $4269{,}5$ và $4770{,}5$\,J. Trên mê cung, thứ tự là STC, Wavefront, BA* với $1596{,}5$, $2020{,}0$ và $2079{,}0$\,J. Mọi chênh lệch từng cặp đều có $p < 0{,}001$, kể cả sau hiệu chỉnh Holm cho 6 phép so sánh.
 
@@ -60,9 +62,9 @@ Bảng~\ref{tab:exact-gap-auto} so $J_1$ với nghiệm của Exact A* trên 10 
 \input{tables/exact_gap}
 
 \paragraph{Thời gian tính và bộ nhớ.}
-Hình~\ref{fig:runtime} cho hệ số góc log--log của STC là $1{,}01$ trên mê cung và $0{,}95$ trên phòng ($R^2 \ge 0{,}99$), phù hợp với độ phức tạp $O(N)$. Wavefront có hệ số $1{,}12$ và $1{,}02$. BA* có hệ số $1{,}03$ trên phòng nhưng $1{,}39$ trên mê cung.
+Hình~\ref{fig:runtime} cho hệ số góc log--log của STC là $1{,}01$ trên mê cung và $0{,}95$ trên phòng ($R^2 \ge 0{,}99$), phù hợp với độ phức tạp $O(N)$. Wavefront có hệ số $1{,}12$ và $1{,}02$. BA* có hệ số $1{,}03$ trên phòng nhưng $1{,}39$ trên mê cung. Khi chạy lại toàn bộ thí nghiệm trên cùng máy, các hệ số này lệch tối đa khoảng $0{,}06$.
 
-Phần tăng thêm của BA* phù hợp với chi phí của các lần quay lui. Ở mỗi điểm tới hạn, thuật toán xét lại danh sách điểm quay lui rồi chạy A*, và mê cung có nhiều điểm tới hạn hơn: ở cỡ $128\times 128$, median là $20{,}9$ lần quay lui trên $1000$ ô, so với $2{,}9$ lần trên phòng. Kết quả \texttt{cProfile} trên tập chỉnh tham số cũng cho thấy hàm A* chiếm khoảng $62\%$ thời gian của BA*.
+Phần tăng thêm của BA* phù hợp với chi phí của các lần quay lui. Ở mỗi điểm tới hạn, thuật toán xét lại danh sách điểm quay lui rồi chạy A*, và mê cung có nhiều điểm tới hạn hơn: ở cỡ $128\times 128$, median là $20{,}7$ lần quay lui trên $1000$ ô, so với $2{,}6$ lần trên phòng. Kết quả \texttt{cProfile} trên tập chỉnh tham số cũng cho thấy hàm A* chiếm khoảng $62\%$ thời gian của BA*.
 
 Về bộ nhớ đỉnh, median thấp nhất thuộc về BA* trên phòng ($357$\,KB) và STC trên mê cung ($126$\,KB).
 

@@ -38,7 +38,7 @@ class PlannerTests(unittest.TestCase):
 
     def test_never_cheaper_than_the_exact_solver(self):
         for case in load_cases(MANIFESTS / "tiny_exact.json"):
-            optimum = solve_exact(case.grid, case.start, 1).cost if len(case.grid.reachable(case.start)) <= 12 else 0
+            optimum = solve_exact(case.grid, case.start, 1).cost
             for name, plan in FULL.items():
                 with self.subTest(case=case.name, name=name):
                     self.assertGreaterEqual(measure_path(case.grid, case.start, plan(case.grid, case.start)).cost(1), optimum)
