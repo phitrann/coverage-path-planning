@@ -52,6 +52,20 @@ python3 -m ccpp.plot_runtime out/report/summary.csv out/report/runtime.svg
 
 Chạy riêng từng module ngay khi có bằng một cờ `--planner`. Nếu thuật toán có yếu tố ngẫu nhiên (như STC đổi cạnh ngẫu nhiên / GA), dùng `--repeats 30` (theo quy chuẩn thực nghiệm) và chỉ dùng `random` chuẩn của Python (runner tự đặt seed theo từng lần chạy).
 
+### Viết lại một thuật toán và so với bản hiện có
+
+Viết bản mới vào file riêng, ví dụ `wavefront_new.py` có hàm `plan(grid, start)`, rồi chạy cả hai bản trên cùng 30 bản đồ (khoảng 3 giây):
+
+```sh
+python3 -m ccpp.run --cases manifests/report.json --out out/so_sanh --repeats 1 \
+  --no-memory --exact-method none --planner cu=wavefront:plan --planner moi=wavefront_new:plan
+python3 -m ccpp.analyze out/so_sanh/summary.csv --out out/so_sanh/analysis
+```
+
+Dòng cuối của lệnh đầu phải là `60 runs, 60 complete` (30 bản đồ, hai bản). Độ dài và số lượt quay của từng bản đồ nằm trong `out/so_sanh/summary.csv`. Khi đạt, chép bản mới đè lên `wavefront.py` và chạy `python3 -m unittest discover -s tests`.
+
+Nên duyệt ô kề bằng `grid.neighbors()` để giữ thứ tự bắc, đông, nam, tây. Đổi thứ tự này vẫn cho thuật toán đúng nhưng làm đổi số liệu: thử đảo thứ tự với Wavefront thì 29/30 bản đồ cho kết quả khác, khi đó phải chạy lại benchmark và sửa Mục 5, 6.
+
 ### Ablation giảm số lần quay của STC
 
 `stc_turns.py` có các biến thể `plan_dfs`, `plan_dfs_x1`, `plan_dfs_x5`, `plan_dfs_x20`, `plan_line`, `plan_line_x5`, `plan_line_x20` (`xK` = K lần thử đổi cạnh trên mỗi siêu ô). Biến thể có đổi cạnh là ngẫu nhiên nên chạy 30 lần. Cả vòng lặp mất khoảng 6 phút:
