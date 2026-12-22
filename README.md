@@ -37,7 +37,7 @@ python3 -m ccpp.pipeline --out out/final --repeats 5 \
   --planner 'BA*=ba_star:plan'
 ```
 
-Lệnh `ccpp.pipeline` trên chạy trọn gói 1 bước: đối chứng Exact A* vs Dijkstra (`tiny_exact.json`), tập báo cáo chính 30 ca (`report.json`), tập phủ thiếu (`partial_block.json`), kiểm định Wilcoxon + độ nhạy $\lambda$ + độ dốc log–log, xuất toàn bộ hình SVG (và tự chuyển sang PDF/PNG nếu máy có `rsvg-convert`), chạy `cProfile` tách riêng trên `tuning.json`, và sinh sẵn 4 bảng LaTeX `booktabs` trong `out/final/latex_tables/`.
+Lệnh `ccpp.pipeline` trên chạy trọn gói 1 bước: đối chứng Exact A* vs Dijkstra (`tiny_exact.json`), tập báo cáo chính 30 ca (`report.json`), tập phủ thiếu (`partial_block.json`), tập không tinh chỉnh (`unrefined.json`), kiểm định Wilcoxon + độ nhạy $\lambda$ + độ dốc log–log, xuất toàn bộ hình SVG (và tự chuyển sang PDF/PNG nếu máy có `rsvg-convert`), chạy `cProfile` tách riêng trên `tuning.json`, và sinh sẵn 5 bảng LaTeX `booktabs` trong `out/final/latex_tables/`.
 
 Hoặc chạy riêng từng bước:
 
@@ -61,7 +61,7 @@ python3 -m ccpp.run --cases manifests/report.json --out out/t10/line_x20 --repea
   --no-memory --exact-method none --planner line_x20=stc_turns:plan_line_x20
 ```
 
-## Bộ dữ liệu MovingAI và 4 manifest đi kèm
+## Bộ dữ liệu MovingAI và 5 manifest đi kèm
 
 Tất cả `.map` trong `data/movingai/` là bản đồ gốc chưa chỉnh sửa từ Moving AI Lab (chi tiết nguồn và SHA-256 trong `data/movingai/PROVENANCE.md`). Tập chỉnh tham số (`*_001.map`, `*-1.map`) tách hoàn toàn khỏi tập báo cáo (`*_000.map`, `*-0.map`):
 
@@ -71,6 +71,7 @@ Tất cả `.map` trong `data/movingai/` là bản đồ gốc chưa chỉnh s�
 | `manifests/tuning.json` | 6 (`32, 64, 128`) | Tập chỉnh tham số độc lập (`8room_001`, `16room_001`, `maze512-1-1`, `maze512-2-1`) |
 | `manifests/report.json` | 30 (`32, 64, 128`, 5 `room` + 5 `maze`/mức) | Tập báo cáo chính, tinh chỉnh `2×2` bảo toàn cấu trúc MovingAI để STC/Wavefront/BA* cùng phủ 100% |
 | `manifests/partial_block.json` | 6 (`32, 64` cắt thô) | Tập stress-test cửa 1 ô / hành lang hẹp minh họa ô bị bỏ sót của STC (cận trên độ phủ 0%–88,8%, tính từ bản đồ) |
+| `manifests/unrefined.json` | 30 (`32, 64, 128`, 5 `room` + 5 `maze`/mức) | Cùng góc cắt với tập báo cáo nhưng không tinh chỉnh `2×2` (dời 2 vùng để không chồng nhau), kiểm tra kết luận có phụ thuộc cách dựng có lợi cho STC không |
 
 ### Chạy đối chứng Exact A* vs Dijkstra trên `tiny_exact.json`
 

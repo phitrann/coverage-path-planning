@@ -4,7 +4,7 @@ import unittest
 from itertools import product
 from pathlib import Path
 
-from ccpp.analyze import compute_exact_ablation, compute_scaling_slopes, compute_sensitivity, compute_wilcoxon_table
+from ccpp.analyze import common_complete_cases, compute_exact_ablation, compute_scaling_slopes, compute_sensitivity, compute_wilcoxon_table
 from ccpp.baseline import dfs_walk
 from ccpp.cases import Case, load_cases, pilot_cases
 from ccpp.evaluate import ExecutionModel, InvalidPath, measure_path
@@ -280,12 +280,37 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(len(tuning), 6)
         self.assertEqual(len(report), 30)
         self.assertEqual(len(partial), 6)
+        self.assertEqual(len(load_cases(manifests / "unrefined.json")), 30)
 
         tuning_raw = json.loads((manifests / "tuning.json").read_text(encoding="utf-8"))
         report_raw = json.loads((manifests / "report.json").read_text(encoding="utf-8"))
         tuning_maps = {item["map"] for item in tuning_raw}
         report_maps = {item["map"] for item in report_raw}
         self.assertTrue(tuning_maps.isdisjoint(report_maps), "Tuning and report source maps must not overlap")
+
+    def test_unrefined_windows_do_not_overlap(self):
+        items = json.loads((REPO_ROOT / "manifests" / "unrefined.json").read_text(encoding="utf-8"))
+        for i, a in enumerate(items):
+            for b in items[:i]:
+                (r1, c1, h1, w1), (r2, c2, h2, w2) = a["crop"], b["crop"]
+                apart = r1 + h1 <= r2 or r2 + h2 <= r1 or c1 + w1 <= c2 or c2 + w2 <= c1
+                self.assertTrue(a["map"] != b["map"] or apart, (a["name"], b["name"]))
+
+    def test_common_cases_are_not_duplicated_after_a_partial_planner(self):
+        rows = [{"case": "m", "planner": p, "trials": "1", "complete": c} for p, c in (("S", "0"), ("A", "1"), ("B", "1"))]
+        self.assertEqual(common_complete_cases(rows, ["A", "B"]), ["m"])
+
+    def test_planner_without_full_coverage_does_not_hide_the_others(self):
+        case = Case("test", "room", Grid(("..", "..")), (0, 0), "synthetic")
+        runs, _ = benchmark([case], {"Full": dfs_walk, "Partial": lambda _, start: [start]}, repeats=1, seed=7,
+                            turn_weight=1, export_paths=False)
+        with tempfile.TemporaryDirectory() as temporary:
+            path = Path(temporary) / "summary.csv"
+            write_csv(path, summarize(runs))
+            table = render_main_benchmark_table(path).splitlines()
+        full, partial = (next(line for line in table if f"& {name} &" in line) for name in ("Full", "Partial"))
+        self.assertIn("1/1 & 100,0 & 6", full)
+        self.assertIn("0/1 & 25,0 & ---", partial)
 
 
 if __name__ == "__main__":

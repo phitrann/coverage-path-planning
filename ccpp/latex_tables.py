@@ -42,7 +42,12 @@ def _read_csv(path: Path) -> list[dict]:
         return list(csv.DictReader(handle))
 
 
-def render_main_benchmark_table(summary_csv: Path) -> str:
+def render_main_benchmark_table(
+    summary_csv: Path,
+    caption: str = r"Tổng hợp 6 metric CCPP (median $\pm$ IQR trên tập ca phủ đủ $100\%$ chung) và bộ nhớ đỉnh.",
+    label: str = "tab:main-benchmark-auto",
+) -> str:
+    """Planners that never reach full coverage in a family show only their coverage there."""
     rows = _read_csv(summary_csv)
     if not rows:
         return "% No summary rows available.\n"
@@ -53,8 +58,8 @@ def render_main_benchmark_table(summary_csv: Path) -> str:
     lines = [
         r"\begin{table}[htbp]",
         r"\centering",
-        r"\caption{Tổng hợp 6 metric CCPP (median $\pm$ IQR trên tập ca phủ đủ $100\%$ chung) và bộ nhớ đỉnh.}",
-        r"\label{tab:main-benchmark-auto}",
+        f"\\caption{{{caption}}}",
+        f"\\label{{{label}}}",
         r"\scriptsize",
         r"\resizebox{\textwidth}{!}{%",
         r"\begin{tabular}{l l c r r r r r r r}",
@@ -65,13 +70,14 @@ def render_main_benchmark_table(summary_csv: Path) -> str:
 
     for fam_idx, fam in enumerate(families):
         fam_rows = [r for r in rows if r["family"] == fam]
-        common = set(common_complete_cases(fam_rows, planners))
+        able = [p for p in planners if any(r["planner"] == p and r["complete"] == r["trials"] for r in fam_rows)]
+        common = set(common_complete_cases(fam_rows, able))
         for planner in planners:
             p_rows = [r for r in fam_rows if r["planner"] == planner]
             total = len(p_rows)
             n_comp = sum(1 for r in p_rows if r["complete"] == r["trials"] and int(r["trials"]) > 0)
             covs = [float(r["median_coverage_pct"]) for r in p_rows if r.get("median_coverage_pct")]
-            c_rows = [lookup[(c, planner)] for c in common if (c, planner) in lookup]
+            c_rows = [lookup[(c, planner)] for c in common if planner in able]
 
             steps = [float(r["median_steps"]) for r in c_rows if r.get("median_steps")]
             turns = [float(r["median_turns_90"]) for r in c_rows if r.get("median_turns_90")]

@@ -35,16 +35,13 @@ def load_summary(path: Path) -> list[dict]:
 
 
 def common_complete_cases(rows: list[dict], planners: list[str]) -> list[str]:
-    by_case: dict[str, set[str]] = defaultdict(set)
-    order: list[str] = []
+    by_case: dict[str, set[str]] = {}
     for row in rows:
-        case = row["case"]
-        if case not in by_case:
-            order.append(case)
+        complete = by_case.setdefault(row["case"], set())
         if row["complete"] == row["trials"] and int(row["trials"]) > 0:
-            by_case[case].add(row["planner"])
+            complete.add(row["planner"])
     target = set(planners)
-    return [case for case in order if target.issubset(by_case[case])]
+    return [case for case, complete in by_case.items() if target.issubset(complete)]
 
 
 def compute_wilcoxon_table(rows: list[dict]) -> list[dict]:

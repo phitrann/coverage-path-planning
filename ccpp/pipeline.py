@@ -191,6 +191,20 @@ def main() -> int:
         execution_model=DEFAULT_EXECUTION_MODEL,
     )
 
+    # Same 30 windows without 2x2 refinement: checks conclusions that refinement could bias towards STC
+    _run_suite(
+        args.manifests_dir / "unrefined.json",
+        planners,
+        out_root / "unrefined",
+        repeats=3,
+        seed=args.seed,
+        turn_weight=args.turn_weight,
+        export_paths=False,
+        exact_method="none",
+        exact_max_cells=16,
+        execution_model=DEFAULT_EXECUTION_MODEL,
+    )
+
     # 4. Statistical analysis on report set + exact ablation on tiny_cmp_12
     analysis_dir = out_root / "analysis"
     analysis_dir.mkdir(parents=True, exist_ok=True)
@@ -207,6 +221,11 @@ def main() -> int:
             exact_merged.append(r)
 
     write_csv(analysis_dir / "stats_wilcoxon.csv", wilcoxon_rows)
+    for suite in ("report", "unrefined"):
+        suite_rows = load_summary(out_root / suite / "summary.csv")
+        for family in sorted({row["family"] for row in suite_rows}):
+            family_rows = [row for row in suite_rows if row["family"] == family]
+            write_csv(analysis_dir / f"wilcoxon_{suite}_{family}.csv", compute_wilcoxon_table(family_rows))
     write_csv(analysis_dir / "sensitivity_lambda.csv", sens_rows)
     write_csv(analysis_dir / "crossovers.csv", crossover_rows)
     write_csv(analysis_dir / "scaling_slopes.csv", slope_rows)
@@ -249,6 +268,15 @@ def main() -> int:
     (tex_dir / "tab_main_benchmark.tex").write_text(
         render_main_benchmark_table(out_root / "report" / "summary.csv"), encoding="utf-8"
     )
+    (tex_dir / "tab_unrefined.tex").write_text(
+        render_main_benchmark_table(
+            out_root / "unrefined" / "summary.csv",
+            r"Kết quả trên 30 bản đồ không tinh chỉnh $2\times 2$ (\texttt{unrefined.json}). "
+            r"Thuật toán không phủ đủ ca nào chỉ có số liệu độ phủ.",
+            "tab:unrefined-auto",
+        ),
+        encoding="utf-8",
+    )
     (tex_dir / "tab_wilcoxon.tex").write_text(
         render_wilcoxon_table(analysis_dir / "stats_wilcoxon.csv"), encoding="utf-8"
     )
@@ -281,7 +309,7 @@ def main() -> int:
     print(
         f"Pipeline finished in {out_root}: "
         f"{len(list(svg_dir.glob('*.svg')))} SVGs ({converted} converted to PDF/PNG), "
-        f"4 LaTeX tables, {len(exact_merged)} exact cases, {len(slope_rows)} scaling fits."
+        f"5 LaTeX tables, {len(exact_merged)} exact cases, {len(slope_rows)} scaling fits."
     )
     return 0
 
