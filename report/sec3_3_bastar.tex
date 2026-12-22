@@ -1,0 +1,65 @@
+% Mục 3.3: BA* (Phụ trách: Huy; bản nháp do Phi soạn, Huy rà và viết lại). Mã nguồn: ba_star.py
+% Hình algo_bastar.pdf sinh bằng: python3 -m report.make_figs
+
+\subsection{Boustrophedon--A* (BA*) trên lưới tĩnh}
+\label{sec:alg-bastar}
+
+BA*~\cite{viet2013ba} quét zigzag tới khi không đi tiếp được, rồi dùng A* đi tới một điểm quay lui và quét tiếp. Bản cài của nhóm phủ đủ mọi bản đồ liên thông, nhưng không bảo đảm tối ưu về độ dài hay số lượt quay.
+
+\paragraph{Ý tưởng.}
+\begin{itemize}
+    \item \textbf{Quét zigzag.} Tại mỗi bước, robot sang ô kề chưa phủ đầu tiên theo thứ tự bắc, nam, đông, tây. Trong vùng trống, thứ tự này tạo ra các đoạn thẳng dài theo hướng bắc--nam. Ô mà tại đó không còn ô kề chưa phủ gọi là \emph{điểm tới hạn}.
+    \item \textbf{Điểm quay lui.} Một ô đã phủ là điểm quay lui nếu có một ô kề chưa phủ, và một ô nằm chéo cạnh ô kề đó bị chặn hoặc đã phủ. Chỉ cần xét ô kề phía đông, tây và nam, vì robot luôn đi về phía bắc trước nên ô kề phía bắc không còn chưa phủ. Điều kiện này chọn các ô ở góc của vùng chưa phủ, là nơi thuận lợi để bắt đầu một lượt quét mới.
+    \item \textbf{Nối bằng A*.} Từ điểm tới hạn, robot đi tới điểm quay lui có đường đi ngắn nhất. A* dùng khoảng cách Manhattan, là cận dưới của độ dài đường đi trên lưới 4 hướng, nên tìm được đường ngắn nhất.
+\end{itemize}
+
+\begin{algorithm}[!ht]
+\caption{BA* khép kín trên bản đồ biết trước}
+\label{alg:bastar}
+\KwIn{Lưới, ô xuất phát $s$}
+\KwOut{Tour khép kín $P$ phủ mọi ô tới được từ $s$}
+$U \leftarrow V \setminus \{s\}$; $P \leftarrow (s)$\;
+\While{$U \neq \emptyset$}{
+  $u \leftarrow$ ô cuối của $P$\;
+  \eIf{$u$ có ô kề thuộc $U$}{
+    $v \leftarrow$ ô kề đầu tiên thuộc $U$ theo thứ tự bắc, nam, đông, tây\;
+    Thêm $v$ vào $P$; $U \leftarrow U \setminus \{v\}$\;
+  }{
+    $R \leftarrow$ các ô đã quét còn ô kề thuộc $U$\;
+    $C \leftarrow$ các điểm quay lui trong $R$; \lIf{$C = \emptyset$}{$C \leftarrow R$}
+    Nối vào $P$ đường A* ngắn nhất từ $u$ tới một ô của $C$\;
+  }
+}
+Nối vào $P$ đường A* từ ô cuối về $s$\;
+\Return{$P$}\;
+\end{algorithm}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.5\textwidth]{algo_bastar.pdf}
+\caption{BA* trên lưới $6 \times 8$ có $N = 42$ ô trống, xuất phát ở góc tây nam (chấm đỏ). Nét liền là bước vào ô mới, nét đứt màu cam là bước đi lại qua ô đã phủ. Robot gặp một điểm tới hạn, dùng A* đi lên hàng trên cùng để phủ hai ô còn lại rồi về $s$; tour dài 54 bước.}
+\label{fig:algo-bastar}
+\end{figure}
+
+\paragraph{Điều chỉnh so với bài gốc.}
+\begin{itemize}
+    \item \textbf{Bản đồ và tour.} Bài gốc dành cho robot chưa biết bản đồ và dừng khi hết điểm quay lui. Bản của nhóm biết trước bản đồ và quay về $s$ sau khi phủ xong, để so sánh được với STC và Wavefront.
+    \item \textbf{Đường nối.} Bài gốc làm trơn đường A* bằng các đoạn thẳng theo góc bất kỳ và chỉ đi qua vùng đã thăm. Bản của nhóm giữ nguyên đường 4 hướng và được đi qua mọi ô trống.
+    \item \textbf{Chọn điểm quay lui.} Bài gốc so sánh hai hàm khoảng cách và khuyến nghị dùng độ dài đường A* đã làm trơn. Nhóm dùng độ dài đường A* 4 hướng, với khoảng cách Manhattan làm cận dưới để bỏ qua các điểm chắc chắn xa hơn.
+    \item \textbf{Trường hợp hết điểm quay lui.} Với 4 hướng di chuyển, có thể còn ô chưa phủ khi không ô nào thỏa điều kiện điểm quay lui. Khi đó nhóm dùng mọi ô đã quét còn ô kề chưa phủ. Kiểm thử \texttt{test\_backtracking\_fallback} chứa một ví dụ trên lưới $3 \times 3$.
+\end{itemize}
+
+\paragraph{Tính đúng.}
+\begin{proposition}
+\label{prop:bastar}
+Thuật toán~\ref{alg:bastar} dừng và trả về một tour khép kín phủ mọi ô của $V$.
+\end{proposition}
+
+\noindent\emph{Chứng minh.} Một ô chỉ bị loại khỏi $U$ khi robot quét vào nó, nên mọi ô ngoài $U$ đều có trong $P$. Khi $U = \emptyset$, tour đã phủ đủ $V$.
+
+Ta chứng minh vòng lặp dừng. Tại một điểm tới hạn, $V \setminus U$ chứa $s$ nên khác rỗng, và $U$ cũng khác rỗng. Vì $G$ liên thông, có một cạnh nối hai tập này, nên $R \neq \emptyset$ và do đó $C \neq \emptyset$. A* luôn tìm được đường tới một ô của $C$. Ô này còn ô kề thuộc $U$, nên vòng lặp kế tiếp là một bước quét và loại một ô khỏi $U$. Giữa hai lần gặp điểm tới hạn vì vậy luôn có ít nhất một bước quét. Tổng số bước quét là $N-1$, nên số điểm tới hạn không quá $N-1$ và vòng lặp dừng. \hfill$\square$
+
+\paragraph{Độ phức tạp.}
+Các bước quét tốn tổng cộng $O(N)$. Tại mỗi điểm tới hạn, thuật toán lọc và sắp xếp danh sách ứng viên trong $O(N \log N)$, rồi chạy A* tới từng ứng viên chưa bị loại, mỗi lần tốn $O(N \log N)$ với hàng đợi ưu tiên dạng heap. Gọi $K$ là số điểm tới hạn và $M \ge 1$ là số lần chạy A* nhiều nhất tại một điểm. Thời gian là $O(N + K M N \log N)$ và bộ nhớ là $O(N)$ cộng với độ dài đường đi.
+
+Trong trường hợp xấu nhất $K$ và $M$ đều là $O(N)$, nên cận trên là $O(N^3 \log N)$. Cận này rất lỏng: A* dừng sớm khi không thể tốt hơn đường tốt nhất hiện có. Hệ số góc log--log đo được là $1{,}03$ trên phòng và $1{,}39$ trên mê cung (Hình~\ref{fig:runtime}). Mê cung có hệ số cao hơn vì có nhiều điểm tới hạn hơn (Mục~\ref{sec:benchmark-results}).

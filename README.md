@@ -50,7 +50,7 @@ python3 -m ccpp.analyze out/report/summary.csv --out out/report/analysis
 python3 -m ccpp.plot_runtime out/report/summary.csv out/report/runtime.svg
 ```
 
-Chạy riêng từng module ngay khi có bằng một cờ `--planner`. Nếu thuật toán có yếu tố ngẫu nhiên (như STC đổi cạnh ngẫu nhiên / GA), dùng `--repeats 30` (theo quy chuẩn thực nghiệm) và chỉ dùng `random` chuẩn của Python (runner tự đặt seed theo từng lần chạy).
+Chạy riêng từng module ngay khi có bằng một cờ `--planner`. Nếu thuật toán có yếu tố ngẫu nhiên (như STC đổi cạnh ngẫu nhiên), dùng `--repeats 30` (theo quy chuẩn thực nghiệm) và chỉ dùng `random` chuẩn của Python (runner tự đặt seed theo từng lần chạy).
 
 ### Viết lại một thuật toán và so với bản hiện có
 
@@ -89,6 +89,13 @@ python3 -m ccpp.run --cases manifests/report.json --out out/t10/figure --repeats
   --planner 'STC-DFS=stc_turns:plan_dfs' --planner 'STC đổi cạnh (x20)=stc_turns:plan_line_x20'
 python3 -m ccpp.plot_paths out/t10/figure/paths.json --case room-32-01 --out out/t10/figure/path_tree_exchange.svg
 rsvg-convert -f pdf out/t10/figure/path_tree_exchange.svg -o report/figs/path_tree_exchange.pdf
+```
+
+Hình minh họa ba thuật toán ở Mục 3 (cần `rsvg-convert`) và video demo cho phần thuyết trình (cần `ffmpeg`, Pillow; ra `out/demo/*.mp4`, 3 clip dài 29 giây):
+
+```sh
+python3 -m report.make_figs
+uv run --no-project --with pillow python -m report.make_demo
 ```
 
 ## Bộ dữ liệu MovingAI và 5 manifest đi kèm
@@ -140,4 +147,4 @@ python3 -m cProfile -s cumulative -m ccpp.run --cases manifests/tuning.json --ou
 ## Tài liệu tham khảo dữ liệu & ghi nhận AI
 
 - Dữ liệu bản đồ MovingAI: Nathan R. Sturtevant, *Benchmarks for Grid-Based Pathfinding*, IEEE TCIAIG, 4(2):144–148, 2012 (`https://movingai.com/benchmarks/formats.html`).
-- Mã nguồn hạ tầng, bộ test và tài liệu được phát triển có hỗ trợ của AI coding assistant (Codex / Antigravity); phạm vi sử dụng được khai báo cụ thể trong phụ lục báo cáo theo quy định môn học.
+- Mã nguồn hạ tầng, bộ test và tài liệu được phát triển có hỗ trợ của AI coding assistant (Codex / Antigravity / ChatGPT / Claude Code); phạm vi sử dụng được khai báo cụ thể trong phụ lục báo cáo theo quy định môn học.

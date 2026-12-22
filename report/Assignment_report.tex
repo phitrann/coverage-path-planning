@@ -116,9 +116,7 @@ KHOA KHOA HỌC -- KỸ THUẬT MÁY TÍNH
 % ============================================================================
 \input{sec2_1_problem_model}
 
-\subsection{Độ khó tính toán và ý tưởng xấp xỉ}
-\label{sec:hardness}
-\emph{[Phụ trách: Tấn -- T08. Trình bày tính NP-hard của bài toán milling / lawn mowing theo Arkin, Fekete và Mitchell~\cite{arkin2000approximation} và ý tưởng xấp xỉ liên quan.]}
+\input{sec2_2_hardness}
 
 % ============================================================================
 % Mục 3: Thuật toán và Phân tích (Tấn: STC, Khang: Wavefront, Huy: BA*)
@@ -126,17 +124,11 @@ KHOA KHOA HỌC -- KỸ THUẬT MÁY TÍNH
 \section{Các thuật toán phủ lưới và Phân tích}
 \label{sec:algorithms}
 
-\subsection{Spanning Tree Coverage (STC)}
-\label{sec:alg-stc}
-\emph{[Phụ trách: Tấn -- T08, T13. Ý tưởng, mã giả, bất biến và điều kiện phủ mỗi ô đúng một lần, lập luận độ phức tạp thời gian $O(N)$ và bộ nhớ, cùng ví dụ siêu ô $2\times 2$ bị chiếm một phần gây bỏ sót ô~\cite{gabriely2001spanning}.]}
+\input{sec3_1_stc}
 
-\subsection{Wavefront}
-\label{sec:alg-wavefront}
-\emph{[Phụ trách: Khang -- T14. Trường khoảng cách bằng BFS, quy tắc chọn bước, xử lý ngõ cụt, điều kiện dừng, tính đúng và độ phức tạp thời gian/bộ nhớ~\cite{zelinsky1993planning}.]}
+\input{sec3_2_wavefront}
 
-\subsection{Boustrophedon--A* (BA*) trên lưới tĩnh}
-\label{sec:alg-bastar}
-\emph{[Phụ trách: Huy -- T15. Quét boustrophedon, chọn điểm quay lại, nối vùng chưa phủ bằng A*, ghi rõ điều chỉnh từ biến thể trực tuyến của Viet và cộng sự~\cite{viet2013ba} sang lưới tĩnh đã biết, tính đúng và độ phức tạp.]}
+\input{sec3_3_bastar}
 
 % ============================================================================
 % Mục 4: Thiết kế thực nghiệm & Exact A* Solver (Phụ trách: Phi)
@@ -195,6 +187,6 @@ Tấn & \texttt{stc.py} & Mục 2.2, 3.1 & 5 phút & [Cả nhóm chốt] \\
 \end{table}
 
 \subsection{Khai báo sử dụng công cụ AI}
-Theo quy định Mục 5.4 của đề bài, nhóm khai báo việc sử dụng trợ lý lập trình AI (Codex / Antigravity / ChatGPT / Claude Code) trong phạm vi hỗ trợ xây dựng khung hạ tầng benchmark, cài đặt phiên bản đầu của các thuật toán, bộ kiểm thử tự động, chạy thực nghiệm, soạn nháp báo cáo, kiểm tra định dạng LaTeX và tra cứu tài liệu tham khảo. Mọi thuật toán, chứng minh lý thuyết và phân tích số liệu đều được thành viên phụ trách trực tiếp kiểm chứng, vận hành trên dữ liệu thực tế và trình bày giải thích trong video.
+Theo quy định Mục 5.4 của đề bài, nhóm khai báo việc sử dụng trợ lý lập trình AI (Codex / Antigravity / ChatGPT / Claude Code) trong phạm vi hỗ trợ xây dựng khung hạ tầng benchmark, cài đặt phiên bản đầu của các thuật toán, bộ kiểm thử tự động, chạy thực nghiệm, soạn nháp báo cáo (gồm phần chứng minh và phân tích độ phức tạp), vẽ hình minh họa, làm video demo, kiểm tra định dạng LaTeX và tra cứu tài liệu tham khảo. Mọi thuật toán, chứng minh lý thuyết và phân tích số liệu đều được thành viên phụ trách trực tiếp kiểm chứng, vận hành trên dữ liệu thực tế và trình bày giải thích trong video.
 
 \end{document}

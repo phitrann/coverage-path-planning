@@ -1,0 +1,64 @@
+% Mục 3.1: STC (Phụ trách: Tấn; bản nháp do Phi soạn, Tấn rà và viết lại). Mã nguồn: stc.py, stc_turns.py
+% Hình algo_stc.pdf sinh bằng: python3 -m report.make_figs
+
+\subsection{Spanning Tree Coverage (STC)}
+\label{sec:alg-stc}
+
+STC~\cite{gabriely2001spanning} phủ mỗi ô đúng một lần và cho tour ngắn nhất khi mọi siêu ô đều trống. Khi có siêu ô bị chiếm một phần, thuật toán bỏ sót ô. Thời gian chạy là $O(N)$ trong cả hai trường hợp.
+
+\paragraph{Ý tưởng.}
+Chia lưới thành các \emph{siêu ô} $2 \times 2$. Một siêu ô được dùng khi cả bốn ô của nó đều trống. Hai siêu ô được dùng và có chung một phía tạo thành một cạnh của đồ thị siêu ô $G_B$. STC dựng một cây khung $\mathcal{T}$ của thành phần chứa siêu ô xuất phát, rồi cho robot đi vòng quanh cây theo chiều kim đồng hồ (Hình~\ref{fig:algo-stc}).
+
+\begin{algorithm}[!ht]
+\caption{STC trên bản đồ biết trước}
+\label{alg:stc}
+\KwIn{Lưới, ô xuất phát $s$}
+\KwOut{Tour khép kín $P$ bắt đầu và kết thúc tại $s$}
+\lIf{siêu ô chứa $s$ có vật cản}{\Return $(s)$}
+$G_B \leftarrow$ các siêu ô trống tới được từ siêu ô chứa $s$, tìm bằng BFS\;
+$\mathcal{T} \leftarrow$ cây khung DFS của $G_B$\;
+$v \leftarrow s$; $P \leftarrow (s)$\;
+\Repeat{$v = s$}{
+  $d \leftarrow$ phía ngoài của $v$: góc tây bắc là bắc, đông bắc là đông, đông nam là nam, tây nam là tây\;
+  \lIf{$\mathcal{T}$ không có cạnh ở phía $d$ của siêu ô chứa $v$}{$d \leftarrow$ hướng kế tiếp theo chiều kim đồng hồ}
+  $v \leftarrow$ ô kề $v$ theo hướng $d$; thêm $v$ vào $P$\;
+}
+\Return{$P$}\;
+\end{algorithm}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.42\textwidth]{algo_stc.pdf}
+\caption{STC trên lưới $8 \times 8$ có $N = 60$ ô trống. Đường xanh dương là cây khung trên 14 siêu ô trống, đường xanh lục là tour 56 bước, chấm đỏ là $s$. Bốn ô màu hồng nằm trong hai siêu ô bị chiếm một phần nên bị bỏ sót.}
+\label{fig:algo-stc}
+\end{figure}
+
+\paragraph{Tính đúng.}
+\begin{proposition}
+\label{prop:stc-once}
+Gọi $B \ge 1$ là số siêu ô của $\mathcal{T}$. Thuật toán~\ref{alg:stc} dừng và trả về một tour khép kín thăm mỗi ô trong $4B$ ô của các siêu ô này đúng một lần.
+\end{proposition}
+
+\noindent\emph{Chứng minh.} Quy nạp theo $B$. Với $B = 1$, siêu ô không có cạnh cây nên robot đi vòng qua bốn ô theo chiều kim đồng hồ và trở về $s$.
+
+Giả sử mệnh đề đúng với mọi cây có $B$ siêu ô. Cây $\mathcal{T}$ có $B+1 \ge 2$ siêu ô nên có ít nhất hai lá, và ta chọn được một lá $b$ không chứa $s$. Gọi $p$ là siêu ô nối với $b$ và $d$ là phía của $p$ hướng về $b$. Bỏ $b$, ta được cây $\mathcal{T}'$ có $B$ siêu ô và một tour thăm mỗi ô đúng một lần. Trong $\mathcal{T}'$, phía $d$ của $p$ không có cạnh cây, nên tour đi thẳng từ ô $x$ sang ô $y$, là hai ô của $p$ nằm dọc phía $d$.
+
+Khi thêm lại lá $b$, chỉ quy tắc tại $x$ và trong $b$ thay đổi. Robot đi từ $x$ sang $b$, đi hết bốn ô của $b$ theo chiều kim đồng hồ rồi về $y$. Bước $x \to y$ được thay bằng một đoạn thăm đúng bốn ô mới, phần còn lại của tour giữ nguyên. Tour mới vì vậy thăm mỗi ô trong $4(B+1)$ ô đúng một lần. \hfill$\square$
+
+\begin{corollary}
+\label{cor:stc-optimal}
+Tour của STC có độ dài $4B$. Nếu mọi ô tới được từ $s$ đều thuộc các siêu ô của $\mathcal{T}$ thì $4B = N$, nên $L = N$ là độ dài nhỏ nhất có thể và overlap bằng $0\%$.
+\end{corollary}
+
+Mệnh đề~\ref{prop:stc-once} đúng với mọi cây khung. Hình dạng cây không ảnh hưởng tới độ phủ và độ dài, chỉ ảnh hưởng tới số lượt quay (Mục~\ref{sec:extensions}).
+
+\paragraph{Các ô bị bỏ sót.}
+Khi siêu ô chứa $s$ trống, độ phủ của STC đúng bằng $4B/N$. Có hai nguyên nhân làm $4B < N$:
+\begin{itemize}
+    \item \textbf{Ô trống trong siêu ô bị chiếm một phần.} Siêu ô có ít nhất một vật cản không thuộc $G_B$, nên các ô trống còn lại của nó không được thăm. Hình~\ref{fig:algo-stc} có 4 ô như vậy và độ phủ là $56/60 \approx 93{,}3\%$.
+    \item \textbf{Siêu ô trống bị cô lập.} Nếu lối đi duy nhất sang vùng khác chạy qua một siêu ô bị chiếm một phần, cả vùng đó bị bỏ sót. Trên \texttt{raw-8room-32}, cửa rộng 1 ô làm STC chỉ dùng được $B = 9$ siêu ô và phủ $36/806 \approx 4{,}5\%$ (Hình~\ref{fig:path-raw}).
+\end{itemize}
+Nếu siêu ô chứa $s$ bị chiếm một phần, bản cài đặt chỉ trả về ô $s$. STC vì vậy chỉ là thuật toán đầy đủ (\emph{complete}) trên miền gồm toàn siêu ô trống.
+
+\paragraph{Độ phức tạp.}
+Có tối đa $N/4$ siêu ô trống, mỗi siêu ô có tối đa 4 cạnh. BFS, DFS và bước đi vòng đều làm một lượng việc hằng số trên mỗi siêu ô hoặc mỗi ô, nên tổng thời gian là $O(N)$ và bộ nhớ là $O(N)$. Các cạnh cây tại mỗi siêu ô được lưu bằng 4 bit, nên quyết định hướng đi tại mỗi ô tốn $O(1)$. Hệ số góc log--log đo được là $1{,}01$ trên mê cung và $0{,}95$ trên phòng (Hình~\ref{fig:runtime}), phù hợp với kết quả này.

@@ -1,0 +1,34 @@
+% Mục 2.2: Độ khó và ý tưởng xấp xỉ (Phụ trách: Tấn; bản nháp do Phi soạn, Tấn rà và viết lại)
+% Nguồn đã đọc: arkin2005turns (toàn văn, Mục 1 và 3). Hệ số 2,5 của arkin2000approximation lấy theo
+% phần Related Work của arkin2005turns và tóm tắt của bài gốc.
+
+\subsection{Độ khó tính toán và ý tưởng xấp xỉ}
+\label{sec:hardness}
+
+Tìm tour khép kín ngắn nhất phủ mọi ô là bài toán NP-hard, và tìm tour ít lượt quay nhất cũng vậy. Vì thế nhóm chỉ tính nghiệm tối ưu trên lưới rất nhỏ (Mục~\ref{sec:exact-astar}) và dùng STC, Wavefront và BA* cho bản đồ lớn.
+
+Arkin và cộng sự~\cite{arkin2000approximation} phân biệt hai bài toán. Trong \emph{milling}, dao cắt phải phủ hết một vùng và không được ra ngoài vùng đó. Trong \emph{lawn mowing}, dao được phép ra ngoài. Robot trong đề tài không được đi vào vật cản, nên bài toán của nhóm là milling với dao vuông cạnh một ô, di chuyển theo lưới.
+
+\paragraph{Độ khó khi tối thiểu độ dài.}
+\begin{proposition}
+\label{prop:hamilton}
+Với $N \ge 3$, đồ thị $G$ có tour khép kín phủ mọi ô với độ dài đúng bằng $N$ khi và chỉ khi $G$ có chu trình Hamilton.
+\end{proposition}
+
+\noindent\emph{Chứng minh.} Tour $(v_0, \dots, v_L)$ với $L = N$ phủ đủ $N$ ô nên $v_0, \dots, v_{N-1}$ đôi một khác nhau. Các bước liên tiếp nối hai ô kề nhau và $v_N = v_0$, nên đây là một chu trình Hamilton. Chiều ngược lại là hiển nhiên. \hfill$\square$
+
+Mọi tour phủ đủ đều có $L \ge N$, nên một thuật toán tìm được độ dài nhỏ nhất cũng quyết định được $G$ có chu trình Hamilton hay không. Bài toán này là NP-complete trên đồ thị lưới~\cite{itai1982hamilton}. Do đó tối thiểu $J_\lambda$ là NP-hard ngay khi $\lambda = 0$. Đây cũng là hướng quy dẫn mà Arkin và cộng sự dùng cho milling.
+
+Lập luận trên vẫn đúng với $\lambda$ dương đủ nhỏ. Một chu trình Hamilton có tối đa $N-1$ lượt quay $90^\circ$ và không có quay đầu, nên chi phí không quá $N + \lambda(N-1)$. Khi $\lambda < 1/(N-1)$, giá trị này nhỏ hơn $N+1$, còn mọi tour không phải chu trình Hamilton có chi phí ít nhất $N+1$. Ngưỡng này giảm theo $N$, nên lập luận chỉ áp dụng khi $\lambda$ là một phần của đầu vào, chưa áp dụng cho một giá trị cố định như $\lambda = 1$.
+
+\paragraph{Độ khó khi tối thiểu số lượt quay.}
+Arkin và cộng sự~\cite{arkin2005turns} chứng minh bài toán milling ít lượt quay nhất là NP-complete, kể cả khi vùng cần phủ ghép từ các ô vuông đơn vị và dao chỉ đi theo hai trục. Kết quả được phát biểu cho vùng có lỗ, tương ứng với bản đồ có vật cản nằm bên trong.
+
+\paragraph{Ý tưởng xấp xỉ.}
+\begin{itemize}
+    \item \textbf{Độ dài.} Đi vòng quanh một cây khung bất kỳ của $G$ dùng mỗi cạnh hai lần và cho tour dài $2(N-1)$. Vì nghiệm tối ưu dài ít nhất $N$, cách này có hệ số xấp xỉ nhỏ hơn 2. Với milling trên miền liên tục, Arkin và cộng sự đạt hệ số $2{,}5$~\cite{arkin2000approximation}.
+    \item \textbf{Số lượt quay.} Với dao vuông đơn vị trên vùng ghép từ các ô vuông, có thuật toán đạt hệ số $3{,}75$ cho số lượt quay~\cite{arkin2005turns}. Thuật toán phủ vùng bằng các chu trình có tổng số lượt quay nhỏ rồi ghép chúng thành một tour.
+    \item \textbf{Kết hợp hai chi phí.} Cũng trong~\cite{arkin2005turns}, chi phí dạng độ dài cộng $C$ lần số lượt quay có lược đồ xấp xỉ thời gian đa thức khi số lỗ $h$ và $C$ là hằng số. Thời gian chạy là $2^{O(h)} N^{O(C)}$, nên chủ yếu có ý nghĩa lý thuyết với bản đồ nhiều vật cản.
+\end{itemize}
+
+STC dùng cùng ý tưởng đi vòng quanh cây khung, nhưng dựng cây trên các siêu ô $2 \times 2$. Khi mọi siêu ô đều trống, tour thu được là một chu trình Hamilton, nên trường hợp này giải được trong thời gian tuyến tính (Mục~\ref{sec:alg-stc}). Độ khó về độ dài nằm ở các bản đồ có siêu ô bị chiếm một phần.

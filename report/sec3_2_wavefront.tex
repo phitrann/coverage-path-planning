@@ -1,0 +1,56 @@
+% Mục 3.2: Wavefront (Phụ trách: Khang; bản nháp do Phi soạn, Khang rà và viết lại). Mã nguồn: wavefront.py
+% Hình algo_wavefront.pdf sinh bằng: python3 -m report.make_figs
+
+\subsection{Wavefront}
+\label{sec:alg-wavefront}
+
+Wavefront~\cite{zelinsky1993planning} phủ đủ mọi bản đồ liên thông, kể cả khi có hành lang rộng 1 ô. Đổi lại, robot phải đi lại qua ô đã phủ mỗi khi gặp ngõ cụt, và thuật toán không bảo đảm tối ưu về độ dài hay số lượt quay.
+
+\paragraph{Ý tưởng.}
+Thuật toán tính trường khoảng cách $\mathrm{dist}(v)$ từ mỗi ô tới đích bằng BFS. Tại mỗi bước, robot sang ô kề chưa phủ có khoảng cách \emph{lớn nhất}, tức là đi ra xa đích trước rồi phủ dần về. Trong đề tài này tour khép kín nên đích trùng với $s$. Bản cài đặt có thêm hai quy tắc:
+\begin{itemize}
+    \item \textbf{Cùng khoảng cách:} ưu tiên đi thẳng để giảm lượt quay, sau đó theo thứ tự bắc, đông, nam, tây.
+    \item \textbf{Ngõ cụt:} khi không còn ô kề chưa phủ, robot đi theo đường ngắn nhất tới ô chưa phủ gần nhất. Đường này được tìm bằng BFS và được phép đi qua ô đã phủ.
+\end{itemize}
+
+\begin{algorithm}[!ht]
+\caption{Wavefront khép kín}
+\label{alg:wavefront}
+\KwIn{Lưới, ô xuất phát $s$}
+\KwOut{Tour khép kín $P$ phủ mọi ô tới được từ $s$}
+Tính $\mathrm{dist}(\cdot)$ từ $s$ bằng BFS\;
+$U \leftarrow V \setminus \{s\}$; $P \leftarrow (s)$\;
+\While{$U \neq \emptyset$}{
+  $u \leftarrow$ ô cuối của $P$\;
+  \eIf{$u$ có ô kề thuộc $U$}{
+    $Q \leftarrow (v)$, với $v \in U$ kề $u$ có $\mathrm{dist}(v)$ lớn nhất, ưu tiên đi thẳng khi bằng nhau\;
+  }{
+    $Q \leftarrow$ đường ngắn nhất từ $u$ tới ô gần nhất thuộc $U$, tìm bằng BFS\;
+  }
+  Nối $Q$ vào $P$; $U \leftarrow U \setminus Q$\;
+}
+Nối vào $P$ đường ngắn nhất từ ô cuối về $s$\;
+\Return{$P$}\;
+\end{algorithm}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.46\textwidth]{algo_wavefront.pdf}
+\caption{Wavefront trên lưới $5 \times 7$ có $N = 30$ ô trống. Số trong ô là khoảng cách tới $s$ (chấm đỏ). Nét liền là bước vào ô mới, nét đứt màu cam là bước đi lại qua ô đã phủ. Robot gặp ngõ cụt 2 lần, sau đó quay về $s$; tour dài 42 bước.}
+\label{fig:algo-wavefront}
+\end{figure}
+
+\paragraph{Tính đúng.}
+\begin{proposition}
+\label{prop:wavefront}
+Thuật toán~\ref{alg:wavefront} dừng sau tối đa $N-1$ vòng lặp và trả về một tour khép kín phủ mọi ô của $V$.
+\end{proposition}
+
+\noindent\emph{Chứng minh.} Bất biến của vòng lặp là: $P$ là một dãy ô trống kề nhau bắt đầu từ $s$, và $U$ là tập các ô của $V$ chưa có trong $P$. Bất biến đúng lúc khởi tạo, và mỗi vòng lặp giữ nguyên nó vì $Q$ là một đường đi trên $G$ và mọi ô của $Q$ bị loại khỏi $U$.
+
+Mỗi vòng lặp loại ít nhất một ô khỏi $U$. Ở nhánh thứ nhất, đó là ô $v$. Ở nhánh thứ hai, $G$ liên thông và $U \neq \emptyset$ nên BFS luôn tìm được một ô thuộc $U$. Vì $|U| = N-1$ lúc đầu, vòng lặp dừng sau tối đa $N-1$ lần với $U = \emptyset$. Đoạn cuối đưa robot về $s$, nên $P$ khép kín. \hfill$\square$
+
+\paragraph{Độ phức tạp.}
+BFS ban đầu tốn $O(N)$. Mỗi bước ở nhánh thứ nhất tốn $O(1)$, vì mỗi ô có tối đa 4 ô kề và $U$ được lưu bằng bảng băm. Mỗi lần gặp ngõ cụt tốn $O(N)$ cho một lượt BFS. Với $D$ lần gặp ngõ cụt, thời gian là $O(N(1+D))$, và trong trường hợp xấu nhất là $O(N^2)$ vì $D < N$. Bộ nhớ là $O(N)$ cộng với độ dài đường đi.
+
+Thực tế BFS dừng ngay khi gặp ô chưa phủ đầu tiên nên thường chỉ duyệt một vùng nhỏ. Hệ số góc log--log đo được là $1{,}12$ trên mê cung và $1{,}02$ trên phòng (Hình~\ref{fig:runtime}), thấp hơn nhiều so với cận $O(N^2)$.
