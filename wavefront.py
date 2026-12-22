@@ -43,6 +43,8 @@ def nearest(grid: Grid, source: Cell, accept) -> list[Cell]:
 
 
 def plan(grid: Grid, start: Cell) -> list[Cell]:
+    if not grid.is_free(start):
+        raise ValueError(f"Start is outside free space: {start}")
     dist = distance_field(grid, start)
     uncovered = set(dist) - {start}
     path = [start]
