@@ -7,7 +7,7 @@
 
 Trên 30 bản đồ của tập báo cáo chính, cả ba thuật toán đều phủ đủ $100\%$. STC cho kết quả tốt nhất về độ dài trên cả hai họ bản đồ. BA* quay ít hơn STC trên phòng cỡ $64\times 64$ và $128\times 128$, nhưng quay nhiều nhất trên mê cung. Kết quả của STC chỉ đúng khi mọi siêu ô đều trống; trên 36 bản đồ không thỏa điều kiện này, STC không phủ đủ bản đồ nào.
 
-Ba thuật toán đều tất định. Mỗi ca được chạy 5 lần chỉ để lấy median runtime; các chỉ số còn lại không đổi giữa các lần. Bảng~\ref{tab:main-benchmark-auto} gộp cả ba độ phân giải nên IQR lớn. Bảng~\ref{tab:resolution} tách theo độ phân giải, còn Bảng~\ref{tab:wilcoxon_family} kiểm định trên từng cặp cùng bản đồ.
+Ba thuật toán đều tất định. Mỗi ca trên 30 bản đồ chính được chạy 25 lần chỉ để lấy median runtime; các chỉ số còn lại không đổi giữa các lần. Bảng~\ref{tab:main-benchmark-auto} gộp cả ba độ phân giải nên IQR lớn. Bảng~\ref{tab:resolution} tách theo độ phân giải, còn Bảng~\ref{tab:wilcoxon_family} kiểm định trên từng cặp cùng bản đồ.
 
 \input{tables/main_benchmark}
 \input{tables/resolution}
@@ -62,11 +62,11 @@ Bảng~\ref{tab:exact-gap-auto} so $J_1$ với nghiệm của Exact A* trên 10 
 \input{tables/exact_gap}
 
 \paragraph{Thời gian tính và bộ nhớ.}
-Hình~\ref{fig:runtime} cho hệ số góc log--log của STC là $1{,}01$ trên mê cung và $0{,}95$ trên phòng ($R^2 \ge 0{,}99$), phù hợp với độ phức tạp $O(N)$. Wavefront có hệ số $1{,}12$ và $1{,}02$. BA* có hệ số $1{,}03$ trên phòng nhưng $1{,}39$ trên mê cung. Khi chạy lại toàn bộ thí nghiệm trên cùng máy, các hệ số này lệch tối đa khoảng $0{,}06$.
+Hình~\ref{fig:runtime} cho hệ số góc log--log của STC là $1{,}05$ trên mê cung và $1{,}10$ trên phòng ($R^2 \ge 0{,}98$), gần với giá trị 1 của độ phức tạp $O(N)$. Wavefront có hệ số $1{,}11$ và $1{,}09$. BA* có hệ số $1{,}12$ trên phòng nhưng $1{,}41$ trên mê cung. Qua năm lượt đo trên cùng máy, hệ số của Wavefront và BA* dao động trong khoảng $0{,}03$, còn của STC trong khoảng $0{,}1$. Chỉ khoảng cách giữa BA* trên mê cung và các trường hợp còn lại lớn hơn hẳn mức dao động này.
 
-Phần tăng thêm của BA* phù hợp với chi phí của các lần quay lui. Ở mỗi điểm tới hạn, thuật toán xét lại danh sách điểm quay lui rồi chạy A*, và mê cung có nhiều điểm tới hạn hơn: ở cỡ $128\times 128$, median là $20{,}7$ lần quay lui trên $1000$ ô, so với $2{,}6$ lần trên phòng. Kết quả \texttt{cProfile} trên tập chỉnh tham số cũng cho thấy hàm A* chiếm khoảng $62\%$ thời gian của BA*.
+Phần tăng thêm của BA* phù hợp với chi phí của các lần quay lui. Ở mỗi điểm tới hạn, thuật toán xét lại danh sách điểm quay lui rồi chạy A*, và mê cung có nhiều điểm tới hạn hơn: ở cỡ $128\times 128$, median là $20{,}7$ lần quay lui trên $1000$ ô, so với $2{,}6$ lần trên phòng. Kết quả \texttt{cProfile} trên tập chỉnh tham số cũng cho thấy hàm A* chiếm khoảng $72\%$ thời gian của BA*.
 
-Về bộ nhớ đỉnh, median thấp nhất thuộc về BA* trên phòng ($357$\,KB) và STC trên mê cung ($126$\,KB).
+Về bộ nhớ đỉnh, median thấp nhất thuộc về BA* trên phòng ($456$\,KB) và STC trên mê cung ($213$\,KB).
 
 \begin{figure}[htbp]
 \centering

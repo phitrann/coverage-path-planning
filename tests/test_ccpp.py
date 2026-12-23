@@ -20,7 +20,7 @@ from ccpp.plot_exact import render_exact_svg
 from ccpp.plot_paths import render_case_svg
 from ccpp.plot_runtime import chart
 from ccpp.plot_sensitivity import render_sensitivity_svg
-from ccpp.run import benchmark, summarize, write_csv
+from ccpp.run import _measure_peak_memory_kb, benchmark, summarize, write_csv
 from ccpp.stats import iqr, log_log_slope, mann_whitney_u, wilcoxon_signed_rank
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -194,6 +194,23 @@ class CoverageTests(unittest.TestCase):
         svg = render_case_svg(paths)
         self.assertIn("<svg", svg)
         self.assertIn("Exact A* (Optimal)", svg)
+
+    def test_repeats_are_interleaved_across_cases_but_reported_in_case_order(self):
+        cases = [Case(name, "tiny", Grid(("." * size,)), (0, 0), "synthetic") for name, size in (("a", 2), ("b", 3))]
+        calls = []
+        planner = lambda grid, start: calls.append(grid.width) or dfs_walk(grid, start)
+        runs, _ = benchmark(cases, {"DFS": planner}, 3, 7, 1, False, measure_memory=False, exact_method="none")
+        self.assertEqual(calls, [2, 3] * 3)
+        self.assertEqual([(r["case"], r["trial"], r["seed"]) for r in runs],
+                         [("a", 1, 7), ("a", 2, 8), ("a", 3, 9), ("b", 1, 10), ("b", 2, 11), ("b", 3, 12)])
+
+    def test_peak_memory_does_not_depend_on_earlier_runs(self):
+        planner = lambda grid, start: [(i, i) for i in range(1000)]
+        grid = Grid((".",))
+        first = _measure_peak_memory_kb(planner, grid, (0, 0), 1)
+        reuse = [(i, i) for i in range(2000)]
+        del reuse  # Để lại 2000 tuple trong free list.
+        self.assertAlmostEqual(_measure_peak_memory_kb(planner, grid, (0, 0), 1), first, delta=5)
 
     def test_pilot_is_repeatable_and_all_cases_valid(self):
         first, _ = benchmark(pilot_cases(), {"DFS": dfs_walk}, 1, 7, 1, False, measure_memory=False)

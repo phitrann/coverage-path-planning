@@ -61,4 +61,4 @@ Khi siêu ô chứa $s$ trống, độ phủ của STC đúng bằng $4B/N$. Có
 Nếu siêu ô chứa $s$ bị chiếm một phần, bản cài đặt chỉ trả về ô $s$. STC vì vậy chỉ là thuật toán đầy đủ (\emph{complete}) trên miền gồm toàn siêu ô trống.
 
 \paragraph{Độ phức tạp.}
-Có tối đa $N/4$ siêu ô trống, mỗi siêu ô có tối đa 4 cạnh. BFS, DFS và bước đi vòng đều làm một lượng việc hằng số trên mỗi siêu ô hoặc mỗi ô, nên tổng thời gian là $O(N)$ và bộ nhớ là $O(N)$. Các cạnh cây tại mỗi siêu ô được lưu bằng 4 bit, nên quyết định hướng đi tại mỗi ô tốn $O(1)$. Hệ số góc log--log đo được là $1{,}01$ trên mê cung và $0{,}95$ trên phòng (Hình~\ref{fig:runtime}), phù hợp với kết quả này.
+Có tối đa $N/4$ siêu ô trống, mỗi siêu ô có tối đa 4 cạnh. BFS, DFS và bước đi vòng đều làm một lượng việc hằng số trên mỗi siêu ô hoặc mỗi ô, nên tổng thời gian là $O(N)$ và bộ nhớ là $O(N)$. Các cạnh cây tại mỗi siêu ô được lưu bằng 4 bit, nên quyết định hướng đi tại mỗi ô tốn $O(1)$. Hệ số góc log--log đo được là $1{,}05$ trên mê cung và $1{,}10$ trên phòng (Hình~\ref{fig:runtime}), gần với giá trị 1 của thời gian $O(N)$.

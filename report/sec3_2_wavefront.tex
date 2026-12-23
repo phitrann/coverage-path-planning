@@ -53,4 +53,4 @@ Mỗi vòng lặp loại ít nhất một ô khỏi $U$. Ở nhánh thứ nhất
 \paragraph{Độ phức tạp.}
 BFS ban đầu tốn $O(N)$. Mỗi bước ở nhánh thứ nhất tốn $O(1)$, vì mỗi ô có tối đa 4 ô kề và $U$ được lưu bằng bảng băm. Mỗi lần gặp ngõ cụt tốn $O(N)$ cho một lượt BFS. Với $D$ lần gặp ngõ cụt, thời gian là $O(N(1+D))$, và trong trường hợp xấu nhất là $O(N^2)$ vì $D < N$. Bộ nhớ là $O(N)$ cộng với độ dài đường đi.
 
-Thực tế BFS dừng ngay khi gặp ô chưa phủ đầu tiên nên thường chỉ duyệt một vùng nhỏ. Hệ số góc log--log đo được là $1{,}12$ trên mê cung và $1{,}02$ trên phòng (Hình~\ref{fig:runtime}), thấp hơn nhiều so với cận $O(N^2)$.
+Thực tế BFS dừng ngay khi gặp ô chưa phủ đầu tiên nên thường chỉ duyệt một vùng nhỏ. Hệ số góc log--log đo được là $1{,}11$ trên mê cung và $1{,}09$ trên phòng (Hình~\ref{fig:runtime}), thấp hơn nhiều so với cận $O(N^2)$.

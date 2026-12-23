@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gc
 import importlib
 import json
 import os
@@ -11,6 +12,7 @@ import sys
 import tracemalloc
 from collections import defaultdict
 from dataclasses import asdict
+from itertools import product
 from pathlib import Path
 from statistics import median
 from time import perf_counter_ns
@@ -40,6 +42,7 @@ def load_planner(spec: str) -> tuple[str, Planner]:
 def _measure_peak_memory_kb(planner: Planner, grid: Grid, start: Cell, seed: int) -> float | None:
     """Dedicated untimed pass to measure peak Python heap allocation without skewing runtime."""
     random.seed(seed)
+    gc.collect()  # Xóa free list: tuple dùng lại từ đó không được tracemalloc đếm, làm số đo phụ thuộc thứ tự chạy.
     tracemalloc.start()
     try:
         tuple(tuple(cell) for cell in planner(grid, start))
@@ -68,6 +71,8 @@ def benchmark(
 
     runs: list[dict] = []
     paths: list[dict] = []
+    prepared = []
+    saved: set[tuple[int, str]] = set()
     for case_index, case in enumerate(cases):
         reachable = case.grid.reachable(case.start)
         exact: ExactResult | None = None
@@ -87,14 +92,20 @@ def benchmark(
                     case.grid, case.start, turn_weight, method=exact_method, max_cells=exact_max_cells
                 )
 
-        for name, planner in planners.items():
-            path_saved = False
-            peak_kb = (
-                _measure_peak_memory_kb(planner, case.grid, case.start, seed + case_index * repeats)
-                if measure_memory
-                else None
-            )
-            for trial in range(repeats):
+        peaks = {
+            name: _measure_peak_memory_kb(planner, case.grid, case.start, seed + case_index * repeats)
+            if measure_memory
+            else None
+            for name, planner in planners.items()
+        }
+        prepared.append((reachable, exact, dijkstra_ref, peaks))
+
+    # Mỗi vòng chạy mọi bản đồ một lần. Nếu chạy hết các lần lặp của một bản đồ rồi mới sang bản đồ khác,
+    # lúc máy chậm chỉ rơi vào vài cỡ bản đồ và làm lệch hệ số góc log-log.
+    for trial in range(repeats):
+        for case_index, case in enumerate(cases):
+            reachable, exact, dijkstra_ref, peaks = prepared[case_index]
+            for name, planner in planners.items():
                 trial_seed = seed + case_index * repeats + trial
                 random.seed(trial_seed)
                 row = {
@@ -115,7 +126,7 @@ def benchmark(
                     "completion_time_s": None,
                     "energy_j": None,
                     "runtime_ms": None,
-                    "peak_memory_kb": peak_kb,
+                    "peak_memory_kb": peaks[name],
                     "cost": None,
                     "optimal_cost": exact.cost if exact else None,
                     "exact_method": exact.method if exact else None,
@@ -153,7 +164,7 @@ def benchmark(
                         100 * (row["cost"] - exact.cost) / exact.cost if exact.cost else 0.0
                     )
                 runs.append(row)
-                if export_paths and not path_saved:
+                if export_paths and (case_index, name) not in saved:
                     paths.append(
                         {
                             "case": case.name,
@@ -174,7 +185,9 @@ def benchmark(
                             "optimal_path": exact.path if exact else None,
                         }
                     )
-                    path_saved = True
+                    saved.add((case_index, name))
+    order = {(case.name, name): i for i, (case, name) in enumerate(product(cases, planners))}
+    runs.sort(key=lambda row: order[row["case"], row["planner"]])
     return runs, paths
 
 
