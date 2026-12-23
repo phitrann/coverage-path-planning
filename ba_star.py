@@ -18,7 +18,7 @@ CORNERS = (((0, 1), (1, 1)), ((0, 1), (-1, 1)), ((0, -1), (1, -1)),
            ((0, -1), (-1, -1)), ((1, 0), (1, -1)), ((1, 0), (1, 1)))
 
 
-def astar(grid: Grid, source: Cell, goal: Cell, limit: float = float("inf")) -> list[Cell] | None:
+def astar(grid: Grid, source: Cell, goal: Cell, limit: float = float("inf"), *, trace=None) -> list[Cell] | None:
     """Không kèm source; trả None nếu đầu mút không hợp lệ hoặc không có đường ngắn hơn limit."""
     if not grid.is_free(source) or not grid.is_free(goal):
         return None
@@ -31,10 +31,16 @@ def astar(grid: Grid, source: Cell, goal: Cell, limit: float = float("inf")) -> 
         return None
     cost, parent = {source: 0}, {}
     heap = [(lower_bound, 0, source)]
+    if trace is not None:
+        expanded = set()
     while heap:
         _, negative_g, u = heappop(heap)
         if -negative_g != cost[u]:  # Đã tìm được đường ngắn hơn tới u.
             continue
+        if trace is not None:
+            expanded.add(u)
+            trace('search', node=u, goal=goal, g=-negative_g, h=h(u),
+                  frontier=frozenset(cost.keys() - expanded), expanded=frozenset(expanded))
         if u == goal:
             route = []
             while u != source:
@@ -67,7 +73,8 @@ def _next_uncovered(cell: Cell, uncovered: set[Cell]) -> Cell | None:
     return None
 
 
-def plan(grid: Grid, start: Cell) -> list[Cell]:
+def plan(grid: Grid, start: Cell, *, trace=None) -> list[Cell]:
+    """Optional trace(phase, **details) is for small teaching examples only."""
     uncovered = grid.reachable(start) - {start}
     path = [start]
     border = {start}  # chứa mọi ô đã phủ còn ô kề chưa phủ; ô hết hạn được lọc ở điểm tới hạn
@@ -77,23 +84,36 @@ def plan(grid: Grid, start: Cell) -> list[Cell]:
             path.append(v)
             uncovered.remove(v)
             border.add(v)
+            if trace is not None:
+                trace('sweep', cell=v)
             continue
         r, c = path[-1]
         border = {b for b in border if _next_uncovered(b, uncovered) is not None}
-        candidates = [b for b in border if is_backtracking_point(b, uncovered)] or list(border)
+        corners = [b for b in border if is_backtracking_point(b, uncovered)]
+        candidates = corners or list(border)
+        if trace is not None:
+            trace('critical')
+            trace('candidates' if corners else 'fallback', candidates=tuple(sorted(candidates)))
         # Xét theo khoảng cách Manhattan (cận dưới) và cắt A* theo đường tốt nhất hiện có.
         best = None
         for bound, b in sorted((abs(b[0] - r) + abs(b[1] - c), b) for b in candidates):
             if best is not None and bound >= len(best):
                 break
-            route = astar(grid, (r, c), b, len(best) if best is not None else float("inf"))
+            route = astar(grid, (r, c), b, len(best) if best is not None else float("inf"), trace=trace)
             if route is not None:
                 best = route
         if best is None:
             raise RuntimeError("No reachable backtracking point while cells remain")
         path.extend(best)
+        if trace is not None:
+            for cell in best:
+                trace('backtrack', cell=cell, goal=best[-1])
     home = astar(grid, path[-1], start)
     if home is None:
         raise RuntimeError("Cannot return to the start")
     path.extend(home)
+    if trace is not None:
+        for cell in home:
+            trace('home', cell=cell, goal=start)
+        trace('done')
     return path
