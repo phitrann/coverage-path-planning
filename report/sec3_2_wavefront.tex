@@ -1,17 +1,37 @@
-% Mục 3.2: Wavefront (Phụ trách: Khang; bản nháp do Phi soạn, Khang rà và viết lại). Mã nguồn: wavefront.py
+% Mục 3.2: Wavefront (Phụ trách: Khang). Mã nguồn: wavefront.py
 % Hình algo_wavefront.pdf sinh bằng: python3 -m report.make_figs
 
 \subsection{Wavefront}
 \label{sec:alg-wavefront}
 
-Wavefront~\cite{zelinsky1993planning} phủ đủ mọi bản đồ liên thông, kể cả khi có hành lang rộng 1 ô. Đổi lại, robot phải đi lại qua ô đã phủ mỗi khi gặp ngõ cụt, và thuật toán không bảo đảm tối ưu về độ dài hay số lượt quay.
+Wavefront~\cite{zelinsky1993planning} phủ đủ mọi bản đồ liên thông, kể cả khi có hành lang rộng 1 ô mà STC bỏ sót. Đổi lại, robot phải đi lại qua ô đã phủ mỗi khi gặp ngõ cụt, và tour tìm được không chắc là tối ưu.
 
 \paragraph{Ý tưởng.}
-Thuật toán tính trường khoảng cách $\mathrm{dist}(v)$ từ mỗi ô tới đích bằng BFS. Tại mỗi bước, robot sang ô kề chưa phủ có khoảng cách \emph{lớn nhất}, tức là đi ra xa đích trước rồi phủ dần về. Trong đề tài này tour khép kín nên đích trùng với $s$. Bản cài đặt có thêm hai quy tắc:
-\begin{itemize}
-    \item \textbf{Cùng khoảng cách:} ưu tiên đi thẳng để giảm lượt quay, sau đó theo thứ tự bắc, đông, nam, tây.
-    \item \textbf{Ngõ cụt:} khi không còn ô kề chưa phủ, robot đi theo đường ngắn nhất tới ô chưa phủ gần nhất. Đường này được tìm bằng BFS và được phép đi qua ô đã phủ.
-\end{itemize}
+Trước hết, BFS từ đích tính khoảng cách $\mathrm{dist}(v)$ của mọi ô, giống một sóng lan ra từ đích. Sau đó, tại mỗi bước, robot sang ô kề chưa phủ có khoảng cách \emph{lớn nhất}. Robot vì vậy đi ra xa đích trước rồi phủ dần về.
+
+Zelinsky và cộng sự đề xuất hai cách tính trường này: chỉ dùng khoảng cách (\emph{distance transform}), hoặc cộng thêm chi phí khi đi gần vật cản (\emph{path transform}). Nhóm cài cách thứ nhất, với các điều chỉnh trong Bảng~\ref{tab:wavefront-changes}.
+
+\begin{table}[!ht]
+\centering
+\caption{Khác biệt giữa bài gốc và bản cài đặt của nhóm.}
+\label{tab:wavefront-changes}
+\footnotesize
+\begin{tabular}{p{2.9cm} p{5.6cm} p{6.0cm}}
+\toprule
+\textbf{Điểm} & \textbf{Bài gốc} & \textbf{Bản của nhóm} \\
+\midrule
+Xuất phát và đích & Chọn được hai điểm khác nhau & Đích trùng $s$, vì đề tài xét tour khép kín \\
+\addlinespace
+Hướng di chuyển & 8 hướng; khi chạy trên robot Yamabico thì giới hạn còn 4 hướng & 4 hướng \\
+\addlinespace
+Nhiều ô có cùng khoảng cách lớn nhất & Không nêu cách chọn & Ưu tiên đi thẳng để giảm lượt quay, sau đó theo thứ tự bắc, đông, nam, tây \\
+\addlinespace
+Ngõ cụt & Mã giả dừng khi hết ô kề chưa phủ; không nêu cách đi tiếp nếu vẫn còn ô ở nơi khác & Dùng BFS tìm đường ngắn nhất tới ô chưa phủ gần nhất, được đi qua ô đã phủ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Quy tắc thoát ngõ cụt là điều chỉnh quan trọng nhất, vì phần chứng minh phủ đủ bên dưới dựa vào nó.
 
 \begin{algorithm}[!ht]
 \caption{Wavefront khép kín}
@@ -46,11 +66,23 @@ Nối vào $P$ đường ngắn nhất từ ô cuối về $s$\;
 Thuật toán~\ref{alg:wavefront} dừng sau tối đa $N-1$ vòng lặp và trả về một tour khép kín phủ mọi ô của $V$.
 \end{proposition}
 
-\noindent\emph{Chứng minh.} Bất biến của vòng lặp là: $P$ là một dãy ô trống kề nhau bắt đầu từ $s$, và $U$ là tập các ô của $V$ chưa có trong $P$. Bất biến đúng lúc khởi tạo, và mỗi vòng lặp giữ nguyên nó vì $Q$ là một đường đi trên $G$ và mọi ô của $Q$ bị loại khỏi $U$.
+\noindent\emph{Chứng minh.} Ta dùng bất biến sau: ở đầu mỗi vòng lặp, $P$ là một dãy ô trống kề nhau bắt đầu từ $s$, và $U$ gồm đúng các ô của $V$ chưa có trong $P$. Lúc khởi tạo, $P = (s)$ và $U = V \setminus \{s\}$ nên bất biến đúng. Mỗi vòng nối vào $P$ một đường đi $Q$ trên $G$ và loại các ô của $Q$ khỏi $U$, nên bất biến được giữ.
 
-Mỗi vòng lặp loại ít nhất một ô khỏi $U$. Ở nhánh thứ nhất, đó là ô $v$. Ở nhánh thứ hai, $G$ liên thông và $U \neq \emptyset$ nên BFS luôn tìm được một ô thuộc $U$. Vì $|U| = N-1$ lúc đầu, vòng lặp dừng sau tối đa $N-1$ lần với $U = \emptyset$. Đoạn cuối đưa robot về $s$, nên $P$ khép kín. \hfill$\square$
+Mỗi vòng lặp cũng loại ít nhất một ô khỏi $U$. Nếu $u$ có ô kề thuộc $U$, robot đi vào ô đó. Nếu không, vì $G$ liên thông và $U \neq \emptyset$, BFS từ $u$ luôn tìm được một ô thuộc $U$. Ban đầu $|U| = N-1$, nên sau tối đa $N-1$ vòng thì $U = \emptyset$, tức là mọi ô đã được phủ. Đoạn cuối đưa robot về $s$, nên $P$ khép kín. \hfill$\square$
+
+Mệnh đề~\ref{prop:wavefront} chỉ bảo đảm phủ đủ, không bảo đảm tối ưu. Trên 10 lưới nhỏ có nghiệm chính xác, Wavefront đạt chi phí $J_1$ tối ưu ở 8 lưới, nhưng cao hơn tối ưu $28{,}0\%$ ở \texttt{pillar-room-14} (Bảng~\ref{tab:exact-gap-auto}).
 
 \paragraph{Độ phức tạp.}
-BFS ban đầu tốn $O(N)$. Mỗi bước ở nhánh thứ nhất tốn $O(1)$, vì mỗi ô có tối đa 4 ô kề và $U$ được lưu bằng bảng băm. Mỗi lần gặp ngõ cụt tốn $O(N)$ cho một lượt BFS. Với $D$ lần gặp ngõ cụt, thời gian là $O(N(1+D))$, và trong trường hợp xấu nhất là $O(N^2)$ vì $D < N$. Bộ nhớ là $O(N)$ cộng với độ dài đường đi.
+Gọi $D$ là số lần gặp ngõ cụt. Chi phí gồm ba phần:
+\begin{itemize}
+    \item BFS tính khoảng cách và BFS quay về $s$ tốn $O(N)$, vì mỗi ô có tối đa 4 ô kề.
+    \item Mỗi bước sang ô kề chưa phủ tốn $O(1)$, vì $U$ được lưu bằng bảng băm. Có tối đa $N-1$ bước như vậy.
+    \item Mỗi lần gặp ngõ cụt cần một lượt BFS, tốn tối đa $O(N)$.
+\end{itemize}
+Tổng thời gian là $O(N(1+D))$. Trong trường hợp xấu nhất, thời gian là $O(N^2)$ vì $D < N$. Bộ nhớ là $O(N)$ cộng với độ dài đường đi.
 
-Thực tế BFS dừng ngay khi gặp ô chưa phủ đầu tiên nên thường chỉ duyệt một vùng nhỏ. Hệ số góc log--log đo được là $1{,}11$ trên mê cung và $1{,}09$ trên phòng (Hình~\ref{fig:runtime}), thấp hơn nhiều so với cận $O(N^2)$.
+% D và số ô BFS duyệt: đếm trên manifests/report.json, mỗi lần plan() gọi nearest() trừ lần cuối (quay về s).
+\paragraph{Số ngõ cụt trên thực tế.}
+Trên 30 bản đồ chính, median của $D/N$ là $0{,}5\%$ ở phòng và $5{,}0\%$ ở mê cung. Mê cung có nhiều ngõ cụt hơn, phù hợp với việc Wavefront đi lặp nhiều hơn ở đó: overlap median là $25{,}4\%$, so với $5{,}1\%$ ở phòng (Bảng~\ref{tab:main-benchmark-auto}).
+
+BFS thoát ngõ cụt dừng ngay khi gặp ô chưa phủ đầu tiên nên thường chỉ duyệt một vùng nhỏ. Cộng mọi lượt BFS này trên một bản đồ, số ô được duyệt có median $1{,}1N$ ở phòng và $1{,}4N$ ở mê cung, và cao nhất là $3{,}6N$. Con số này thấp hơn nhiều so với cận $DN$, phù hợp với hệ số góc log--log đo được chỉ là $1{,}11$ trên mê cung và $1{,}09$ trên phòng (Hình~\ref{fig:runtime}), dù cận xấu nhất là $O(N^2)$.
