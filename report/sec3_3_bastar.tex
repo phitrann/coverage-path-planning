@@ -1,16 +1,18 @@
-% Mục 3.3: BA* (Phụ trách: Huy; bản nháp do Phi soạn, Huy rà và viết lại). Mã nguồn: ba_star.py
+% Mục 3.3: Huy. Mã nguồn: ba_star.py; kiểm thử: tests/test_ba_star.py.
 % Hình algo_bastar.pdf sinh bằng: python3 -m report.make_figs
 
 \subsection{Boustrophedon--A* (BA*) trên lưới tĩnh}
 \label{sec:alg-bastar}
 
-BA*~\cite{viet2013ba} quét zigzag tới khi không đi tiếp được, rồi dùng A* đi tới một điểm quay lui và quét tiếp. Bản cài của nhóm phủ đủ mọi bản đồ liên thông, nhưng không bảo đảm tối ưu về độ dài hay số lượt quay.
+BA* của Viet và cộng sự~\cite{viet2013ba} kết hợp quét theo dải với tìm đường A* trong môi trường chưa biết. Để so sánh với STC và Wavefront, nhóm xét bản đồ tĩnh biết trước, chỉ đi bốn hướng và yêu cầu trở về ô xuất phát $s$. A* tối ưu độ dài từng đoạn nối, không tối ưu thứ tự quét hay tổng số lượt quay của cả hành trình.
+
+Gọi $V=\mathrm{Reach}(s)$, $N=|V|$ và $U$ là tập ô còn phải quét. Cần phân biệt \emph{đã đi qua} với \emph{đã quét}: đoạn nối A* được phép đi qua mọi ô trống nhưng không loại ô khỏi $U$. Bộ đo độ phủ tính mọi ô xuất hiện trên đường đi, kể cả trên đoạn nối.
 
 \paragraph{Ý tưởng.}
 \begin{itemize}
-    \item \textbf{Quét zigzag.} Tại mỗi bước, robot sang ô kề chưa phủ đầu tiên theo thứ tự bắc, nam, đông, tây. Trong vùng trống, thứ tự này tạo ra các đoạn thẳng dài theo hướng bắc--nam. Ô mà tại đó không còn ô kề chưa phủ gọi là \emph{điểm tới hạn}.
-    \item \textbf{Điểm quay lui.} Một ô đã phủ là điểm quay lui nếu có một ô kề chưa phủ, và một ô nằm chéo cạnh ô kề đó bị chặn hoặc đã phủ. Chỉ cần xét ô kề phía đông, tây và nam, vì robot luôn đi về phía bắc trước nên ô kề phía bắc không còn chưa phủ. Điều kiện này chọn các ô ở góc của vùng chưa phủ, là nơi thuận lợi để bắt đầu một lượt quét mới.
-    \item \textbf{Nối bằng A*.} Từ điểm tới hạn, robot đi tới điểm quay lui có đường đi ngắn nhất. A* dùng khoảng cách Manhattan, là cận dưới của độ dài đường đi trên lưới 4 hướng, nên tìm được đường ngắn nhất.
+    \item \textbf{Quét.} Robot chọn ô kề thuộc $U$ đầu tiên theo thứ tự Bắc, Nam, Đông, Tây. Khi $U$ còn phần tử nhưng không thể quét tiếp, vị trí hiện tại là \emph{điểm tới hạn}.
+    \item \textbf{Chọn điểm quay lui.} Tập biên $R$ gồm các ô đã quét còn kề $U$. Nhóm ưu tiên ô có láng giềng Đông, Tây hoặc Nam thuộc $U$ và ít nhất một trong hai ô chéo sát láng giềng ấy không thuộc $U$. Không cần xét phía Bắc vì đây luôn là hướng quét đầu tiên và $U$ chỉ thu nhỏ. Nếu không có ứng viên thỏa điều kiện góc, dùng toàn bộ $R$.
+    \item \textbf{Nối.} Xét các ứng viên theo khoảng cách Manhattan tăng dần, phá hòa theo hàng rồi cột. Chọn đường có số bước ít nhất, giữ ứng viên trước nếu bằng nhau. Robot tiếp tục quét tại đích của đoạn nối.
 \end{itemize}
 
 \begin{algorithm}[!ht]
@@ -41,13 +43,11 @@ Nối vào $P$ đường A* từ ô cuối về $s$\;
 \label{fig:algo-bastar}
 \end{figure}
 
-\paragraph{Điều chỉnh so với bài gốc.}
-\begin{itemize}
-    \item \textbf{Bản đồ và tour.} Bài gốc dành cho robot chưa biết bản đồ và dừng khi hết điểm quay lui. Bản của nhóm biết trước bản đồ và quay về $s$ sau khi phủ xong, để so sánh được với STC và Wavefront.
-    \item \textbf{Đường nối.} Bài gốc làm trơn đường A* bằng các đoạn thẳng theo góc bất kỳ và chỉ đi qua vùng đã thăm. Bản của nhóm giữ nguyên đường 4 hướng và được đi qua mọi ô trống. Ô chưa phủ nằm giữa đường nối vẫn được để lại cho lần quét sau; trên 30 bản đồ báo cáo chỉ có 10 ô như vậy, đều ở \texttt{room-128-03}.
-    \item \textbf{Chọn điểm quay lui.} Bài gốc so sánh hai hàm khoảng cách và khuyến nghị dùng độ dài đường A* đã làm trơn. Nhóm dùng độ dài đường A* 4 hướng, với khoảng cách Manhattan làm cận dưới để bỏ qua các điểm chắc chắn xa hơn.
-    \item \textbf{Trường hợp hết điểm quay lui.} Với 4 hướng di chuyển, có thể còn ô chưa phủ khi không ô nào thỏa điều kiện điểm quay lui. Khi đó nhóm dùng mọi ô đã quét còn ô kề chưa phủ. Kiểm thử \texttt{test\_backtracking\_fallback} chứa một ví dụ trên lưới $3 \times 3$.
-\end{itemize}
+\paragraph{Cắt tỉa và cài đặt.}
+Khác với đường làm trơn trong bài gốc, mỗi cạnh ở đây có chi phí một bước. Với đích $b$, đặt $h_b(v)=|r_v-r_b|+|c_v-c_b|$ và $f(v)=g(v)+h_b(v)$, trong đó $g$ là độ dài đường đã tìm tới $v$. Mỗi bước làm giảm $h_b$ nhiều nhất một đơn vị, nên $h_b$ nhất quán và không vượt quá khoảng cách thật. Khi đã có đoạn nối dài $B$, bỏ qua nhánh có $f\ge B$ và dừng xét các đích còn lại khi cận dưới tới đích kế tiếp đã đạt $B$. Không nhánh bị loại nào có thể cải thiện nghiệm. Hàng đợi ưu tiên bỏ qua các bản ghi có $g$ lỗi thời. Khi lọc biên, chỉ cần tra cứu bốn tọa độ trong tập băm $U$ vì $U\subseteq V$.
+
+\paragraph{Vì sao cần phương án dự phòng?}
+Xét lưới $3\times3$ chỉ chặn hai ô trái và phải của hàng giữa, bắt đầu tại tâm. Khi hàng trên đã quét hết, ô tâm là lối duy nhất xuống hàng dưới. Cả hai ô chéo phía dưới vẫn thuộc $U$, nên ô tâm không thỏa điều kiện góc. Dùng $R$ thay cho tập ứng viên rỗng giúp robot trở về tâm và tiếp tục quét.
 
 \paragraph{Tính đúng.}
 \begin{proposition}
@@ -60,6 +60,13 @@ Thuật toán~\ref{alg:bastar} dừng và trả về một tour khép kín phủ
 Ta chứng minh vòng lặp dừng. Tại một điểm tới hạn, $V \setminus U$ chứa $s$ nên khác rỗng, và $U$ cũng khác rỗng. Vì $G$ liên thông, có một cạnh nối hai tập này, nên $R \neq \emptyset$ và do đó $C \neq \emptyset$. A* luôn tìm được đường tới một ô của $C$. Ô này còn ô kề thuộc $U$, nên vòng lặp kế tiếp là một bước quét và loại một ô khỏi $U$. Giữa hai lần gặp điểm tới hạn vì vậy luôn có ít nhất một bước quét. Tổng số bước quét là $N-1$, nên số điểm tới hạn không quá $N-1$ và vòng lặp dừng. \hfill$\square$
 
 \paragraph{Độ phức tạp.}
-Các bước quét tốn tổng cộng $O(N)$. Tại mỗi điểm tới hạn, thuật toán lọc và sắp xếp danh sách ứng viên trong $O(N \log N)$, rồi chạy A* tới từng ứng viên chưa bị loại, mỗi lần tốn $O(N \log N)$ với hàng đợi ưu tiên dạng heap. Gọi $K$ là số điểm tới hạn và $M \ge 1$ là số lần chạy A* nhiều nhất tại một điểm. Thời gian là $O(N + K M N \log N)$ và bộ nhớ là $O(N)$ cộng với độ dài đường đi.
+Giả sử phép tra cứu bảng băm tốn trung bình $O(1)$. Xác định $V$ và quét tốn tổng cộng $O(N)$. Mỗi lần gặp điểm tới hạn, lọc và sắp xếp ứng viên tốn $O(N\log N)$. Vì lưới có bậc tối đa bốn, mỗi lần tìm đường A* bằng heap tốn $O(N\log N)$. Gọi $K$ là số điểm tới hạn và $M$ là số lần gọi A* nhiều nhất tại một điểm (quy ước $M=1$ nếu $K=0$). Với $N\ge2$, tính cả lần tìm đường về $s$, cận thời gian là
+\[O\big((1+KM)N\log N\big).\]
+Do $K,M=O(N)$, cận trên là $O(N^3\log N)$. Đây là cận lỏng, không phải tốc độ tăng đo được. Bộ nhớ phụ là $O(N)$; nếu tính cả đường đi thì cần $O(N+|P|)$. Trường hợp $N=1$ trả ngay đường chỉ gồm $s$.
 
-Trong trường hợp xấu nhất $K$ và $M$ đều là $O(N)$, nên cận trên là $O(N^3 \log N)$. Cận này rất lỏng: A* dừng sớm khi không thể tốt hơn đường tốt nhất hiện có. Hệ số góc log--log đo được là $1{,}12$ trên phòng và $1{,}41$ trên mê cung (Hình~\ref{fig:runtime}). Mê cung có hệ số cao hơn vì có nhiều điểm tới hạn hơn (Mục~\ref{sec:benchmark-results}).
+Hệ số góc log--log đo được là $1{,}12$ trên phòng và $1{,}41$ trên mê cung (Hình~\ref{fig:runtime}). Mê cung có hệ số cao hơn vì có nhiều điểm tới hạn hơn (Mục~\ref{sec:benchmark-results}).
+
+\paragraph{Kiểm chứng.}
+Nhóm đối chiếu A* với BFS trên mọi cặp đầu mút trống của 64 lưới $2\times3$. Trên 512 cấu hình $3\times3$, có $9\cdot 2^8=2\,304$ cách chọn bản đồ và ô xuất phát hợp lệ. Tất cả đều cho hành trình khép kín, từng bước hợp lệ và tập ô đi qua đúng bằng $V$. Các kiểm thử này không thay thế chứng minh trên lưới tổng quát.
+
+Trong phép đo cục bộ riêng trên Python 3.11.9, nhóm chạy luân phiên hai bản (\texttt{2857180} và \texttt{314c213}), mỗi bản năm lượt trên 30 bản đồ của \texttt{report.json}. Trung vị tổng thời gian lập đường mỗi lượt, không tính kiểm tra kết quả, giảm từ $2{,}0493$ xuống $1{,}5012$ giây (khoảng $26{,}75\%$). Hai bản trả về cùng dãy tọa độ trên cả 30 bản đồ. Đây là cải thiện thời gian tính toán, không phải giảm thời gian di chuyển của robot.

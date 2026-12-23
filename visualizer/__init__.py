@@ -1,0 +1,1 @@
+"""Interactive coverage demonstrations. Only the display depends on pygame."""
