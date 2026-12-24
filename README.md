@@ -80,7 +80,7 @@ done
 
 ### Bảng và hình trong báo cáo
 
-Sau khi có `out/final` (lệnh `ccpp.pipeline`) và `out/t10`, lệnh đầu sinh `report/tables/` và chép hình vào `report/figs/`. Hai lệnh sau vẽ hình trước/sau khi đổi cạnh; bước chuyển sang PDF cần `rsvg-convert` (gói librsvg):
+Sau khi có `out/final` (lệnh `ccpp.pipeline`) và `out/t10`, lệnh đầu sinh `report/tables/` và chép hình vào `report/figs/`. Hai lệnh sau vẽ hình trước/sau khi đổi cạnh; bước chuyển sang PDF cần `rsvg-convert` (gói librsvg). `make_tables` cũng cần các hình PDF mà `ccpp.pipeline` chỉ xuất khi máy có `rsvg-convert`:
 
 ```sh
 python3 -m report.make_tables
@@ -96,6 +96,7 @@ Hình minh họa ba thuật toán ở Mục 3 (cần `rsvg-convert`) và video d
 ```sh
 python3 -m report.make_figs
 uv run --no-project --with pillow python -m report.make_demo
+uv run --no-project --with pillow python -m report.make_wavefront_video  # video Wavefront kèm lời thoại và phụ đề
 ```
 
 ## Bộ dữ liệu MovingAI và 5 manifest đi kèm
