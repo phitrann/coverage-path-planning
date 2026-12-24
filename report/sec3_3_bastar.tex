@@ -43,6 +43,14 @@ Nối vào $P$ đường A* từ ô cuối về $s$\;
 \label{fig:algo-bastar}
 \end{figure}
 
+\paragraph{Điều chỉnh so với bài gốc.}
+\begin{itemize}
+    \item \textbf{Bản đồ và tour.} Bài gốc dành cho robot chưa biết bản đồ và dừng khi hết điểm quay lui. Bản của nhóm biết trước bản đồ và quay về $s$ sau khi phủ xong, để so sánh được với STC và Wavefront.
+    \item \textbf{Đường nối.} Bài gốc làm trơn đường A* bằng các đoạn thẳng theo góc bất kỳ và chỉ đi qua vùng đã thăm. Bản của nhóm giữ nguyên đường 4 hướng và được đi qua mọi ô trống. Ô chưa phủ nằm giữa đường nối vẫn được để lại cho lần quét sau; trên 30 bản đồ báo cáo chỉ có 10 ô như vậy, đều ở \texttt{room-128-03}.
+    \item \textbf{Chọn điểm quay lui.} Bài gốc so sánh hai hàm khoảng cách và khuyến nghị dùng độ dài đường A* đã làm trơn. Nhóm dùng độ dài đường A* 4 hướng, với khoảng cách Manhattan làm cận dưới để bỏ qua các điểm chắc chắn xa hơn.
+    \item \textbf{Trường hợp hết điểm quay lui.} Với 4 hướng di chuyển, có thể còn ô chưa phủ khi không ô nào thỏa điều kiện điểm quay lui. Khi đó nhóm dùng mọi ô đã quét còn ô kề chưa phủ. Ví dụ trên lưới $3 \times 3$ nằm ở đoạn ``Vì sao cần phương án dự phòng?'' bên dưới.
+\end{itemize}
+
 \paragraph{Cắt tỉa và cài đặt.}
 Khác với đường làm trơn trong bài gốc, mỗi cạnh ở đây có chi phí một bước. Với đích $b$, đặt $h_b(v)=|r_v-r_b|+|c_v-c_b|$ và $f(v)=g(v)+h_b(v)$, trong đó $g$ là độ dài đường đã tìm tới $v$. Mỗi bước làm giảm $h_b$ nhiều nhất một đơn vị, nên $h_b$ nhất quán và không vượt quá khoảng cách thật. Khi đã có đoạn nối dài $B$, bỏ qua nhánh có $f\ge B$ và dừng xét các đích còn lại khi cận dưới tới đích kế tiếp đã đạt $B$. Không nhánh bị loại nào có thể cải thiện nghiệm. Hàng đợi ưu tiên bỏ qua các bản ghi có $g$ lỗi thời. Khi lọc biên, chỉ cần tra cứu bốn tọa độ trong tập băm $U$ vì $U\subseteq V$.
 
