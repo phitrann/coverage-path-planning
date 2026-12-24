@@ -60,18 +60,18 @@ Ngân sách được đo bằng số lần thử trên mỗi siêu ô, nên các
 
 \input{tables/tree_exchange}
 
-\begin{figure}[htbp]
-\centering
-\includegraphics[width=0.8\textwidth]{path_tree_exchange.pdf}
-\caption{Đường đi của STC trên \texttt{room-32-01} với cây DFS (139 lượt quay) và sau khi đổi cạnh từ cây thẳng, $K=20$ (111 lượt quay). Độ dài đều là 808 bước.}
-\label{fig:tree-exchange}
-\end{figure}
-
 \begin{itemize}
     \item \textbf{Đổi cạnh tạo ra phần cải thiện chính.} Dùng cây thẳng mà không đổi cạnh cho nhiều lượt quay hơn DFS trên 18 bản đồ. Chỉ với $K=1$, cây DFS đã giảm được số lượt quay trên 20 bản đồ.
     \item \textbf{Ngân sách sau $K=5$ mang lại ít lợi ích hơn.} Trên phòng $128\times 128$, median của cây thẳng giảm từ 971 xuống 961 khi tăng $K$ từ 5 lên 20, còn median runtime trên các bản đồ $128\times 128$ tăng từ khoảng 61\,ms lên 280\,ms.
     \item \textbf{Cây ban đầu ít ảnh hưởng khi ngân sách đủ lớn.} Với $K=20$, cây thẳng tốt hơn cây DFS trên 10 bản đồ phòng và cho cùng median trên 20 bản đồ còn lại ($p = 0{,}002$).
     \item \textbf{Chín bản đồ không cải thiện được.} Chúng đều được cắt từ \texttt{maze512-1-0}. Đồ thị siêu ô của chúng đã là một cây, nên chỉ có một cây khung.
 \end{itemize}
+
+\begin{figure}[!ht]
+\centering
+\includegraphics[width=0.8\textwidth]{path_tree_exchange.pdf}
+\caption{Đường đi của STC trên \texttt{room-32-01} với cây DFS (139 lượt quay) và sau khi đổi cạnh từ cây thẳng, $K=20$ (111 lượt quay). Độ dài đều là 808 bước.}
+\label{fig:tree-exchange}
+\end{figure}
 
 STC sau khi đổi cạnh ($K=20$) quay ít hơn BA* trên cả 30 bản đồ của tập báo cáo ($p < 0{,}001$ trên từng họ). Lợi thế về số lượt quay của BA* so với STC trên phòng vì vậy không còn. Giới hạn về độ phủ của STC vẫn giữ nguyên, vì đổi cạnh không thay đổi tập siêu ô được phủ.

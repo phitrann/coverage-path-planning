@@ -254,7 +254,7 @@ def main() -> int:
         render_main_benchmark_table(
             out_root / "unrefined" / "summary.csv",
             r"Kết quả trên 30 bản đồ không tinh chỉnh $2\times 2$ (\texttt{unrefined.json}). "
-            r"Thuật toán không phủ đủ ca nào chỉ có số liệu độ phủ.",
+            r"Thuật toán không phủ đủ ca nào chỉ có số liệu độ phủ Cov (\%).",
             "tab:unrefined-auto",
         ),
         encoding="utf-8",

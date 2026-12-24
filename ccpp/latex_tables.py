@@ -52,7 +52,7 @@ def _read_csv(path: Path) -> list[dict]:
 
 def render_main_benchmark_table(
     summary_csv: Path,
-    caption: str = r"Tổng hợp 6 metric CCPP (median $\pm$ IQR trên tập ca phủ đủ $100\%$ chung) và bộ nhớ đỉnh.",
+    caption: str = r"Tổng hợp 6 metric CCPP (median $\pm$ IQR trên tập ca phủ đủ $100\%$ chung) và bộ nhớ đỉnh. Cov là độ phủ (\%).",
     label: str = "tab:main-benchmark-auto",
 ) -> str:
     """Planners that never reach full coverage in a family show only their coverage there."""
@@ -72,7 +72,7 @@ def render_main_benchmark_table(
         r"\setlength{\tabcolsep}{2.5pt}",
         r"\begin{tabular}{@{}l l c c r r r r r r@{}}",
         r"\toprule",
-        r"\textbf{Họ} & \textbf{Thuật toán} & \textbf{Đủ} & \textbf{Cov (\%)} & \textbf{$L$} & \textbf{$T_{90}$} & \textbf{Ov (\%)} & \textbf{$T_{\text{exec}}$ (s)} & \textbf{Time (ms)} & \textbf{Mem (KB)} \\",
+        r"\textbf{Họ} & \textbf{Thuật toán} & \textbf{Đủ} & \textbf{Cov} & \textbf{$L$} & \textbf{$T_{90}$} & \textbf{Ov (\%)} & \textbf{$T_{\text{exec}}$ (s)} & \textbf{Time (ms)} & \textbf{Mem (KB)} \\",
         r"\midrule",
     ]
 

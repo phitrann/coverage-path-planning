@@ -13,10 +13,11 @@
 \usepackage{setspace}
 \usepackage{tikz}
 \usepackage{listings}
+\usepackage[nottoc]{tocbibind} % đưa tài liệu tham khảo vào mục lục
 \usepackage{hyperref}
 \hypersetup{urlcolor=blue,linkcolor=black,citecolor=black,colorlinks=true}
 
-\renewcommand{\refname}{Tài liệu tham khảo}
+\AtBeginDocument{\renewcommand{\refname}{Tài liệu tham khảo}} % vntex đặt lại \refname ở đầu tài liệu
 \SetAlgorithmName{Thuật toán}{Thuật toán}{Danh sách thuật toán}
 \SetAlCapSkip{0.6em}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}} % cột văn bản hẹp, không kéo giãn khoảng trắng
@@ -166,9 +167,6 @@ KHOA KHOA HỌC -- KỸ THUẬT MÁY TÍNH
 % ============================================================================
 % Tài liệu tham khảo
 % ============================================================================
-\clearpage
-\phantomsection
-\addcontentsline{toc}{section}{\refname}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 
