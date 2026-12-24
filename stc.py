@@ -176,13 +176,13 @@ def plan(grid: GridProtocol, start: Coord) -> list[Coord]:
     """Lập lịch phủ kín lưới bằng STC (DFS spanning tree + bám biên khép kín)."""
     rows = grid.rows
     if not rows or not _is_free(rows, start[0], start[1]):
-        return [start, start]
+        return [start]
 
     sr_count, sc_count, free_super = _build_super_grid(rows)
     start_super = (start[0] // 2, start[1] // 2)
 
     if start_super not in free_super:
-        return [start, start]
+        return [start]
 
     tree_adj = _dfs_spanning_tree(start_super, free_super, sr_count, sc_count)
     sub_adj = _build_circumnavigation_graph(free_super, tree_adj)
