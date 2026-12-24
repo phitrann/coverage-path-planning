@@ -15,6 +15,8 @@ Gọi $V=\mathrm{Reach}(s)$, $N=|V|$ và $U$ là tập ô còn phải quét. C�
     \item \textbf{Nối.} Xét các ứng viên theo khoảng cách Manhattan tăng dần, phá hòa theo hàng rồi cột. Chọn đường có số bước ít nhất, giữ ứng viên trước nếu bằng nhau. Robot tiếp tục quét tại đích của đoạn nối.
 \end{itemize}
 
+Thuật toán~\ref{alg:bastar} ghi lại các bước này và Hình~\ref{fig:algo-bastar} minh họa trên một lưới nhỏ.
+
 \begin{algorithm}[!ht]
 \caption{BA* khép kín trên bản đồ biết trước}
 \label{alg:bastar}
@@ -75,6 +77,6 @@ Do $K,M=O(N)$, cận trên là $O(N^3\log N)$. Đây là cận lỏng, không ph
 Hệ số góc log--log đo được là $1{,}12$ trên phòng và $1{,}41$ trên mê cung (Hình~\ref{fig:runtime}). Mê cung có hệ số cao hơn vì có nhiều điểm tới hạn hơn (Mục~\ref{sec:benchmark-results}).
 
 \paragraph{Kiểm chứng.}
-Nhóm đối chiếu A* với BFS trên mọi cặp đầu mút trống của 64 lưới $2\times3$. Trên 512 cấu hình $3\times3$, có $9\cdot 2^8=2\,304$ cách chọn bản đồ và ô xuất phát hợp lệ. Tất cả đều cho hành trình khép kín, từng bước hợp lệ và tập ô đi qua đúng bằng $V$. Các kiểm thử này không thay thế chứng minh trên lưới tổng quát.
+Nhóm đối chiếu A* với BFS trên mọi cặp đầu mút trống của 64 lưới $2\times3$. Trên 512 cấu hình $3\times3$, có $9\cdot 2^8=2.304$ cách chọn bản đồ và ô xuất phát hợp lệ. Tất cả đều cho hành trình khép kín, từng bước hợp lệ và tập ô đi qua đúng bằng $V$. Các kiểm thử này không thay thế chứng minh trên lưới tổng quát.
 
 Trong phép đo cục bộ riêng trên Python 3.11.9, nhóm chạy luân phiên hai bản (\texttt{2857180} và \texttt{314c213}), mỗi bản năm lượt trên 30 bản đồ của \texttt{report.json}. Trung vị tổng thời gian lập đường mỗi lượt, không tính kiểm tra kết quả, giảm từ $2{,}0493$ xuống $1{,}5012$ giây (khoảng $26{,}75\%$). Hai bản trả về cùng dãy tọa độ trên cả 30 bản đồ. Đây là cải thiện thời gian tính toán, không phải giảm thời gian di chuyển của robot.

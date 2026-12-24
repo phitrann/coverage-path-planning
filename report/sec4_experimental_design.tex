@@ -10,7 +10,7 @@
 \subsection{Tập bản đồ MovingAI và kỷ luật tách dữ liệu}
 Để bảo đảm tính chuẩn hóa và khả năng tái lập, chúng tôi sử dụng trực tiếp các bản đồ gốc định dạng \texttt{octile} thuộc hai họ \texttt{room} (\texttt{room-map.zip}) và \texttt{maze} (\texttt{maze-map.zip}) của Moving AI Lab~\cite{sturtevant2012benchmarks}. Toàn bộ 11 tệp \texttt{.map} gốc được lưu nguyên trạng trong thư mục \texttt{data/movingai/} kèm mã băm SHA-256 tại \texttt{data/movingai/PROVENANCE.md}.
 
-Một vấn đề thực nghiệm quan trọng là các bản đồ MovingAI gốc $512\times 512$ có tường dày $1$ ô và cửa rộng $1$ ô: nếu cắt thô trực tiếp, phần lớn siêu ô $2\times 2$ sẽ bị chiếm một phần khiến STC bị kẹt trong một phòng đơn lẻ (độ phủ chỉ còn $0{,}2\%$--$23{,}4\%$ trên các bản đồ như vậy trong \texttt{partial\_block.json}), không đủ ca phủ $100\%$ chung để kiểm định thống kê lượt quay giữa STC, Wavefront và BA*. Đề bài gợi ý hạ độ phân giải bản đồ, nhưng gộp mỗi khối $k\times k$ ô gốc thành một ô sẽ phá hỏng cấu trúc này. Với \texttt{8room\_000} và $k=4$, nếu coi khối có vật cản là bị chặn thì vùng trống vỡ thành $4084$ mảnh rời; nếu lấy theo đa số thì chỉ còn $48$ trong $16384$ ô bị chặn, tức là gần như mất hết tường. Do đó, chúng tôi cắt vùng nhỏ thay vì gộp ô, và tổ chức thí nghiệm thành năm manifest JSON tách bạch (Bảng~\ref{tab:manifests}):
+Một vấn đề thực nghiệm quan trọng là các bản đồ MovingAI gốc $512\times 512$ có tường dày $1$ ô và cửa rộng $1$ ô: nếu cắt thô trực tiếp, phần lớn siêu ô $2\times 2$ sẽ bị chiếm một phần khiến STC bị kẹt trong một phòng đơn lẻ (độ phủ chỉ còn $0{,}2\%$--$23{,}4\%$ trên các bản đồ như vậy trong \texttt{partial\_block.json}), không đủ ca phủ $100\%$ chung để kiểm định thống kê lượt quay giữa STC, Wavefront và BA*. Đề bài gợi ý hạ độ phân giải bản đồ, nhưng gộp mỗi khối $k\times k$ ô gốc thành một ô sẽ phá hỏng cấu trúc này. Với \texttt{8room\_000} và $k=4$, nếu coi khối có vật cản là bị chặn thì vùng trống vỡ thành $4.084$ mảnh rời; nếu lấy theo đa số thì chỉ còn $48$ trong $16.384$ ô bị chặn, tức là gần như mất hết tường. Do đó, chúng tôi cắt vùng nhỏ thay vì gộp ô, và tổ chức thí nghiệm thành năm manifest JSON tách bạch (Bảng~\ref{tab:manifests}):
 \begin{itemize}
     \item \textbf{Tách tập chỉnh tham số và tập báo cáo:} \texttt{manifests/tuning.json} chỉ dùng các tệp nguồn hậu tố \texttt{\_001.map} và \texttt{-1.map}; \texttt{manifests/report.json} chỉ dùng các tệp \texttt{\_000.map} và \texttt{-0.map}, không trùng nguồn và không trùng vùng cắt.
     \item \textbf{Tập báo cáo chính (\texttt{report.json}, 30 ca):} gồm $5$ bản đồ \texttt{room} và $5$ bản đồ \texttt{maze} ở mỗi độ phân giải $32\times 32$, $64\times 64$ và $128\times 128$. Mỗi vùng cắt MovingAI kích thước $(S/2)\times(S/2)$ được tinh chỉnh đều theo tỉ lệ $2\times 2$ (tương ứng mô hình lưới thô $2D$ của Gabriely và Rimon~\cite{gabriely2001spanning}), bảo toàn nguyên vẹn cấu trúc phòng/cửa và hành lang mê cung của MovingAI đồng thời bảo đảm $100\%$ thành phần liên thông lớn nhất thỏa mãn điều kiện siêu ô tự do cho STC. Cách dựng này có lợi cho STC, nên các so sánh với STC trên tập này chỉ có giá trị khi mọi siêu ô đều trống và luôn được trình bày kèm hai tập \texttt{partial\_block.json} và \texttt{unrefined.json}.
@@ -24,14 +24,18 @@ Một vấn đề thực nghiệm quan trọng là các bản đồ MovingAI g�
 \caption{Cấu trúc năm bộ manifest thực nghiệm trong kho mã nguồn \texttt{coverage-path-planning}.}
 \label{tab:manifests}
 \footnotesize
-\begin{tabular}{l c p{3.6cm} p{5.2cm}}
+\begin{tabular}{l c L{3.6cm} L{5.2cm}}
 \toprule
 \textbf{Manifest} & \textbf{Số ca} & \textbf{Nguồn dữ liệu} & \textbf{Mục đích đánh giá} \\
 \midrule
 \texttt{tiny\_exact.json} & 10 & Lưới kiểm chứng $3$--$16$ ô & So sánh A* vs Dijkstra; tính optimality gap theo $J_\lambda$. \\
+\addlinespace
 \texttt{tuning.json} & 6 & \texttt{8room\_001}, \texttt{16room\_001}, \texttt{maze512-\{1,2\}-1} & Chỉnh tham số và kiểm thử tách biệt tập báo cáo ($32, 64, 128$). \\
+\addlinespace
 \texttt{report.json} & 30 & \texttt{\{8,16,32\}room\_000}, \texttt{maze512-\{1,2\}-0} & Tập báo cáo chính ($5$ \texttt{room} + $5$ \texttt{maze} $\times 3$ độ phân giải, tinh chỉnh $2\times 2$). \\
+\addlinespace
 \texttt{partial\_block.json} & 6 & \texttt{\{8,16,32\}room\_000}, \texttt{maze512-\{1,4,8\}-0} & Cắt thô (cửa 1 ô / hành lang hẹp) kiểm chứng thất bại phủ thiếu của STC. \\
+\addlinespace
 \texttt{unrefined.json} & 30 & \texttt{\{8,16,32\}room\_000}, \texttt{maze512-\{1,2\}-0} & Như tập báo cáo chính nhưng không tinh chỉnh $2\times 2$. \\
 \bottomrule
 \end{tabular}
@@ -103,11 +107,12 @@ Khởi tạo $\sigma_0 \leftarrow (s, -1, 2^s)$, $\mathrm{best}[\sigma_0] \lefta
 }
 \end{algorithm}
 
-\noindent\textbf{Định lý 1 (Tính khả chấp và tối ưu toàn cục của Exact A*).}
-\emph{Với mọi $\lambda \ge 0$ và mọi trạng thái $\sigma = (u, h_{\text{in}}, M)$, hàm $h(\sigma)$ là khả chấp ($0 \le h(\sigma) \le h^*(\sigma)$). Do đó, Thuật toán~\ref{alg:exact-astar} luôn dừng và trả về tour khép kín có chi phí $J_\lambda^*$ tối ưu toàn cục.}
+\begin{theorem}[Tính khả chấp và tối ưu toàn cục của Exact A*]
+\label{thm:exact-astar}
+Với mọi $\lambda \ge 0$ và mọi trạng thái $\sigma = (u, h_{\text{in}}, M)$, hàm $h(\sigma)$ là khả chấp ($0 \le h(\sigma) \le h^*(\sigma)$). Do đó, Thuật toán~\ref{alg:exact-astar} luôn dừng và trả về tour khép kín có chi phí $J_\lambda^*$ tối ưu toàn cục.
+\end{theorem}
 
-\noindent\textit{Chứng minh.}
-Xét một hành trình hoàn thiện bất kỳ $P$ đi từ trạng thái $\sigma = (u, h_{\text{in}}, M)$ qua toàn bộ $U = V \setminus M$ và kết thúc tại $s$, có $L(P)$ bước và $T_{90}(P)$ đơn vị quay.
+\noindent\emph{Chứng minh.} Xét một hành trình hoàn thiện bất kỳ $P$ đi từ trạng thái $\sigma = (u, h_{\text{in}}, M)$ qua toàn bộ $U = V \setminus M$ và kết thúc tại $s$, có $L(P)$ bước và $T_{90}(P)$ đơn vị quay.
 \begin{enumerate}
     \item \emph{Trường hợp $U = \emptyset$:} mọi đường đi từ $(u, h_{\text{in}})$ về $s$ có chi phí ít nhất bằng $C_{\text{ret}}(u, h_{\text{in}})$ theo định nghĩa Dijkstra ngược trên $(V \times \{-1,0,1,2,3\})$, nên $h(\sigma) = h^*(\sigma)$.
     \item \emph{Trường hợp $U \neq \emptyset$ — cận dưới số bước:} Gọi $t_1$ là thời điểm \emph{đầu tiên} $P$ bước vào một ô $w_{\text{first}} \in U$, và $t_2 \ge t_1$ là thời điểm \emph{cuối cùng} $P$ rời một ô $w_{\text{last}} \in U$. Ba đoạn thời gian $[0, t_1]$, $[t_1, t_2]$ và $[t_2, L(P)]$ rời nhau từng đôi một:

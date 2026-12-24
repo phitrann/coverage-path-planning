@@ -2,19 +2,19 @@
 \centering
 \caption{Tổng hợp 6 metric CCPP (median $\pm$ IQR trên tập ca phủ đủ $100\%$ chung) và bộ nhớ đỉnh.}
 \label{tab:main-benchmark-auto}
-\scriptsize
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{l l c r r r r r r r}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}l l c c r r r r r r@{}}
 \toprule
-\textbf{Họ} & \textbf{Thuật toán} & \textbf{Đủ} & \textbf{Cov (\%)} & \textbf{Độ dài $L$} & \textbf{Quay $T_{90}$} & \textbf{Ov (\%)} & \textbf{$T_{\text{exec}}$ (s)} & \textbf{Time (ms)} & \textbf{Mem (KB)} \\
+\textbf{Họ} & \textbf{Thuật toán} & \textbf{Đủ} & \textbf{Cov (\%)} & \textbf{$L$} & \textbf{$T_{90}$} & \textbf{Ov (\%)} & \textbf{$T_{\text{exec}}$ (s)} & \textbf{Time (ms)} & \textbf{Mem (KB)} \\
 \midrule
-\texttt{maze} & BA* & 15/15 & 100,0 & 1554 $\pm$ 5338 & 513 $\pm$ 1364 & 32,9 $\pm$ 12,4 & 1904 $\pm$ 7112 & 3,39 $\pm$ 52,73 & 261,1 $\pm$ 899,7 \\
-\texttt{maze} & STC & 15/15 & 100,0 & 1244 $\pm$ 3512 & 229 $\pm$ 704 & 0,0 $\pm$ 0,0 & 1479 $\pm$ 4216 & 2,33 $\pm$ 9,48 & 1359,1 $\pm$ 4163,9 \\
-\texttt{maze} & Wavefront & 15/15 & 100,0 & 1516 $\pm$ 5089 & 336 $\pm$ 1133 & 25,4 $\pm$ 12,9 & 1852 $\pm$ 6222 & 3,01 $\pm$ 13,03 & 302,8 $\pm$ 1069,4 \\
+\texttt{room} & STC & 15/15 & 100,0 & 3.628\,$\pm$\,13.686 & 337\,$\pm$\,432 & 0,0\,$\pm$\,0,0 & 3.919\,$\pm$\,14.689 & 4,2\,$\pm$\,18,9 & 2.123\,$\pm$\,7.992 \\
+\texttt{room} & Wavefront & 15/15 & 100,0 & 3.772\,$\pm$\,14.326 & 611\,$\pm$\,748 & 5,1\,$\pm$\,3,4 & 4.441\,$\pm$\,15.505 & 9,8\,$\pm$\,34,6 & 891\,$\pm$\,3.554 \\
+\texttt{room} & BA* & 15/15 & 100,0 & 3.824\,$\pm$\,14.486 & 278\,$\pm$\,388 & 7,1\,$\pm$\,6,4 & 4.135\,$\pm$\,15.270 & 5,1\,$\pm$\,20,0 & 456\,$\pm$\,1.688 \\
 \midrule
-\texttt{room} & BA* & 15/15 & 100,0 & 3824 $\pm$ 14486 & 278 $\pm$ 388 & 7,1 $\pm$ 6,4 & 4135 $\pm$ 15270 & 5,13 $\pm$ 20,00 & 455,7 $\pm$ 1688,3 \\
-\texttt{room} & STC & 15/15 & 100,0 & 3628 $\pm$ 13686 & 337 $\pm$ 432 & 0,0 $\pm$ 0,0 & 3919 $\pm$ 14689 & 4,15 $\pm$ 18,95 & 2123,1 $\pm$ 7991,9 \\
-\texttt{room} & Wavefront & 15/15 & 100,0 & 3772 $\pm$ 14326 & 611 $\pm$ 748 & 5,1 $\pm$ 3,4 & 4441 $\pm$ 15505 & 9,84 $\pm$ 34,60 & 890,7 $\pm$ 3554,0 \\
+\texttt{maze} & STC & 15/15 & 100,0 & 1.244\,$\pm$\,3.512 & 229\,$\pm$\,704 & 0,0\,$\pm$\,0,0 & 1.479\,$\pm$\,4.216 & 2,3\,$\pm$\,9,5 & 1.359\,$\pm$\,4.164 \\
+\texttt{maze} & Wavefront & 15/15 & 100,0 & 1.516\,$\pm$\,5.089 & 336\,$\pm$\,1.133 & 25,4\,$\pm$\,12,9 & 1.852\,$\pm$\,6.222 & 3,0\,$\pm$\,13,0 & 303\,$\pm$\,1.069 \\
+\texttt{maze} & BA* & 15/15 & 100,0 & 1.554\,$\pm$\,5.338 & 513\,$\pm$\,1.364 & 32,9\,$\pm$\,12,4 & 1.904\,$\pm$\,7.112 & 3,4\,$\pm$\,52,7 & 261\,$\pm$\,900 \\
 \bottomrule
-\end{tabular}}
+\end{tabular}
 \end{table}

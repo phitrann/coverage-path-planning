@@ -53,8 +53,8 @@ def _render_panel(
     if stats is not None:
         steps, turns, cost = stats
         parts.append(
-            f'<text {middle} y="{origin_y + 33:.1f}" font-size="14" fill="#475569">L = {steps}, '
-            f'T<tspan dy="3" font-size="10">90</tspan><tspan dx="4" dy="-3">= {turns}, J = {cost}</tspan></text>'
+            f'<text {middle} y="{origin_y + 33:.1f}" font-size="14" fill="#475569">L = {vn(steps)}, '
+            f'T<tspan dy="3" font-size="10">90</tspan><tspan dx="4" dy="-3">= {vn(turns)}, J = {vn(cost)}</tspan></text>'
         )
     parts += [
         f'<rect x="{ox:.2f}" y="{oy:.2f}" width="{draw_w:.2f}" height="{draw_h:.2f}" '

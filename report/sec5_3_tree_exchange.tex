@@ -32,9 +32,9 @@ Từ Mệnh đề~\ref{prop:corner}, số lượt quay trong một siêu ô ch�
 Cây có nhiều nhánh thẳng dài vì vậy cho ít lượt quay. Tổng theo siêu ô tính cả chỗ rẽ tại $s$, còn $T_{90}$ ở Mục~\ref{sec:formulation} không tính chỗ rẽ này.
 
 \paragraph{Thuật toán đổi cạnh.}
-Thêm một cạnh ngoài cây tạo ra đúng một chu trình, và bỏ một cạnh khác trên chu trình đó cho một cây khung mới. Số lượt quay chỉ thay đổi ở các siêu ô là đầu mút của hai cạnh này, nên hiệu số được tính trong $O(1)$ cho mỗi cạnh ứng viên.
+Thêm một cạnh ngoài cây tạo ra đúng một chu trình, và bỏ một cạnh khác trên chu trình đó cho một cây khung mới. Số lượt quay chỉ thay đổi ở các siêu ô là đầu mút của hai cạnh này, nên hiệu số được tính trong $O(1)$ cho mỗi cạnh ứng viên. Thuật toán~\ref{alg:exchange} lặp lại phép đổi này và chỉ nhận khi số lượt quay không tăng.
 
-\begin{algorithm}[htbp]
+\begin{algorithm}[!ht]
 \caption{Giảm số lượt quay bằng đổi cạnh cây khung}
 \label{alg:exchange}
 \KwIn{Đồ thị siêu ô $G_B$, cây khung ban đầu $\mathcal{T}$, ngân sách $K$ lần thử trên mỗi siêu ô}
@@ -56,7 +56,7 @@ Thêm một cạnh ngoài cây tạo ra đúng một chu trình, và bỏ một 
 \end{itemize}
 
 \paragraph{Ablation.}
-Ngân sách được đo bằng số lần thử trên mỗi siêu ô, nên các biến thể cùng $K$ có cùng số lần đánh giá. Không gian tham số đã thử gồm hai cây ban đầu và $K \in \{0, 1, 5, 20\}$, riêng cây thẳng không thử $K = 1$. Cấu hình dùng để so với BA* là cây thẳng với $K=20$. Trên tập chỉnh tham số, cấu hình này có median thấp nhất hoặc đồng hạng thấp nhất trên cả 6 bản đồ. Bảng~\ref{tab:tree_exchange} trình bày kết quả trên tập báo cáo.
+Ngân sách được đo bằng số lần thử trên mỗi siêu ô, nên các biến thể cùng $K$ có cùng số lần đánh giá. Không gian tham số đã thử gồm hai cây ban đầu và $K \in \{0, 1, 5, 20\}$, riêng cây thẳng không thử $K = 1$. Cấu hình dùng để so với BA* là cây thẳng với $K=20$. Trên tập chỉnh tham số, cấu hình này có median thấp nhất hoặc đồng hạng thấp nhất trên cả 6 bản đồ. Bảng~\ref{tab:tree_exchange} trình bày kết quả trên tập báo cáo và Hình~\ref{fig:tree-exchange} cho một ví dụ.
 
 \input{tables/tree_exchange}
 

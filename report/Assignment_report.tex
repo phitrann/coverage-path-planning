@@ -16,6 +16,18 @@
 \usepackage{hyperref}
 \hypersetup{urlcolor=blue,linkcolor=black,citecolor=black,colorlinks=true}
 
+\renewcommand{\refname}{Tài liệu tham khảo}
+\SetAlgorithmName{Thuật toán}{Thuật toán}{Danh sách thuật toán}
+\SetAlCapSkip{0.6em}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}} % cột văn bản hẹp, không kéo giãn khoảng trắng
+% Cho phép hình và bảng đứng cùng trang với văn bản, không để lại trang gần trống
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.07}
+\renewcommand{\floatpagefraction}{0.85}
+\widowpenalty=10000
+\clubpenalty=10000
+
 \newtheorem{theorem}{{\bf Định lý}}
 \newtheorem{property}{{\bf Tính chất}}
 \newtheorem{proposition}{{\bf Mệnh đề}}
@@ -30,7 +42,7 @@
     \put(0,-8){\includegraphics[width=8mm, height=8mm]{hcmut.png}}
    \end{picture}&
 	\begin{tabular}{l}
-		\textbf{\ttfamily Trường Đại Học Bách Khoa Tp.Hồ Chí Minh}\\
+		\textbf{\ttfamily Trường Đại Học Bách Khoa TP. Hồ Chí Minh}\\
 		\textbf{\ttfamily Khoa Khoa Học và Kỹ Thuật Máy Tính}
 	\end{tabular}
  \end{tabular}
@@ -154,6 +166,9 @@ KHOA KHOA HỌC -- KỸ THUẬT MÁY TÍNH
 % ============================================================================
 % Tài liệu tham khảo
 % ============================================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{\refname}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 
@@ -169,18 +184,23 @@ KHOA KHOA HỌC -- KỸ THUẬT MÁY TÍNH
 Mã nguồn đầy đủ, bộ bản đồ MovingAI gốc kèm kiểm tra SHA-256 và bộ kiểm thử tự động (\texttt{49 unit tests}) được lưu tại kho GitHub: \url{https://github.com/phitrann/coverage-path-planning} (yêu cầu \texttt{Python 3.10+}, thuần thư viện chuẩn). Các lệnh tái lập chi tiết nằm trong tệp \texttt{README.md}.
 
 \subsection{Bảng phân công và xác nhận đóng góp}
+Bảng~\ref{tab:contributions} ghi phần việc của từng thành viên.
+
 \begin{table}[htbp]
 \centering
 \caption{Bảng phân công theo mã nguồn, báo cáo và video (xác nhận tỷ lệ \% trước khi nộp).}
 \label{tab:contributions}
 \footnotesize
-\begin{tabular}{l p{3.8cm} p{3.6cm} c c}
+\begin{tabular}{l L{4.6cm} L{3.2cm} c c}
 \toprule
 \textbf{Thành viên} & \textbf{Mã nguồn} & \textbf{Báo cáo} & \textbf{Video} & \textbf{\% Đóng góp} \\
 \midrule
 Trần Hoàng Anh Phi & \texttt{ccpp/} (runner, Exact A*, 6 metric, stats, SVG), MovingAI manifests, \texttt{stc\_turns.py} & Mục 1, 2.1, 4, 5, 6 & 7 phút & [Cả nhóm chốt] \\
+\addlinespace
 Đàm Đức Huy & \texttt{ba\_star.py}, animation demo & Mục 3.3, TLTK, ghép PDF & 5 phút & [Cả nhóm chốt] \\
+\addlinespace
 Nguyễn Minh Khang & \texttt{wavefront.py}, kiểm thử tích hợp, tái lập README & Mục 3.2 & 5 phút & [Cả nhóm chốt] \\
+\addlinespace
 Nguyễn Anh Tấn & \texttt{stc.py} & Mục 2.2, 3.1 & 5 phút & [Cả nhóm chốt] \\
 \bottomrule
 \end{tabular}

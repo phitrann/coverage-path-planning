@@ -21,10 +21,18 @@ def _tex(text: str) -> str:
     )
 
 
+ORDER = ("room", "maze", "STC", "Wavefront", "BA*")
+
+
+def _ordered(names) -> list[str]:
+    """Same row/column order in every table; unknown names go last, alphabetically."""
+    return sorted(set(names), key=lambda n: (ORDER.index(n) if n in ORDER else len(ORDER), n))
+
+
 def _fmt_num(val: float | None, decimals: int = 1) -> str:
     if val is None:
         return "---"
-    return f"{val:.{decimals}f}".replace(".", ",")
+    return f"{val:,.{decimals}f}".translate(str.maketrans(",.", ".,"))
 
 
 def _fmt_med_iqr(values: list[float], decimals: int = 1) -> str:
@@ -32,7 +40,7 @@ def _fmt_med_iqr(values: list[float], decimals: int = 1) -> str:
         return "---"
     m = float(median(values))
     q = iqr(values)
-    return f"{_fmt_num(m, decimals)} $\\pm$ {_fmt_num(q, decimals)}"
+    return f"{_fmt_num(m, decimals)}\\,$\\pm$\\,{_fmt_num(q, decimals)}"
 
 
 def _read_csv(path: Path) -> list[dict]:
@@ -51,8 +59,8 @@ def render_main_benchmark_table(
     rows = _read_csv(summary_csv)
     if not rows:
         return "% No summary rows available.\n"
-    planners = sorted({r["planner"] for r in rows})
-    families = sorted({r["family"] for r in rows})
+    planners = _ordered(r["planner"] for r in rows)
+    families = _ordered(r["family"] for r in rows)
     lookup = {(r["case"], r["planner"]): r for r in rows}
 
     lines = [
@@ -60,11 +68,11 @@ def render_main_benchmark_table(
         r"\centering",
         f"\\caption{{{caption}}}",
         f"\\label{{{label}}}",
-        r"\scriptsize",
-        r"\resizebox{\textwidth}{!}{%",
-        r"\begin{tabular}{l l c r r r r r r r}",
+        r"\footnotesize",
+        r"\setlength{\tabcolsep}{2.5pt}",
+        r"\begin{tabular}{@{}l l c c r r r r r r@{}}",
         r"\toprule",
-        r"\textbf{Họ} & \textbf{Thuật toán} & \textbf{Đủ} & \textbf{Cov (\%)} & \textbf{Độ dài $L$} & \textbf{Quay $T_{90}$} & \textbf{Ov (\%)} & \textbf{$T_{\text{exec}}$ (s)} & \textbf{Time (ms)} & \textbf{Mem (KB)} \\",
+        r"\textbf{Họ} & \textbf{Thuật toán} & \textbf{Đủ} & \textbf{Cov (\%)} & \textbf{$L$} & \textbf{$T_{90}$} & \textbf{Ov (\%)} & \textbf{$T_{\text{exec}}$ (s)} & \textbf{Time (ms)} & \textbf{Mem (KB)} \\",
         r"\midrule",
     ]
 
@@ -91,12 +99,12 @@ def render_main_benchmark_table(
                 f"{_fmt_num(float(median(covs)) if covs else None, 1)} & "
                 f"{_fmt_med_iqr(steps, 0)} & {_fmt_med_iqr(turns, 0)} & "
                 f"{_fmt_med_iqr(ov, 1)} & {_fmt_med_iqr(texec, 0)} & "
-                f"{_fmt_med_iqr(rt, 2)} & {_fmt_med_iqr(mem, 1)} \\\\"
+                f"{_fmt_med_iqr(rt, 1)} & {_fmt_med_iqr(mem, 0)} \\\\"
             )
         if fam_idx < len(families) - 1:
             lines.append(r"\midrule")
 
-    lines.extend([r"\bottomrule", r"\end{tabular}}", r"\end{table}", ""])
+    lines.extend([r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
     return "\n".join(lines)
 
 
@@ -142,7 +150,7 @@ def render_partial_block_table(summary_csv: Path) -> str:
     rows = _read_csv(summary_csv)
     if not rows:
         return "% No partial-block rows available.\n"
-    planners = sorted({r["planner"] for r in rows})
+    planners = _ordered(r["planner"] for r in rows)
     cases: list[tuple[str, str]] = []
     seen = set()
     lookup: dict[tuple[str, str], dict] = {}
@@ -171,7 +179,7 @@ def render_partial_block_table(summary_csv: Path) -> str:
             rec = lookup.get((case_name, p))
             cov = float(rec["median_coverage_pct"]) if (rec and rec.get("median_coverage_pct")) else None
             vals.append(_fmt_num(cov, 1))
-        lines.append(f"\\texttt{{{_tex(case_name)}}} & {n_cells} & " + " & ".join(vals) + r" \\")
+        lines.append(f"\\texttt{{{_tex(case_name)}}} & {_fmt_num(float(n_cells), 0)} & " + " & ".join(vals) + r" \\")
     lines.extend([r"\bottomrule", r"\end{tabular}", r"\end{table}", ""])
     return "\n".join(lines)
 
@@ -180,7 +188,7 @@ def render_exact_gap_table(summary_csv: Path) -> str:
     rows = _read_csv(summary_csv)
     if not rows:
         return "% No tiny_exact summary rows available.\n"
-    planners = sorted({r["planner"] for r in rows})
+    planners = _ordered(r["planner"] for r in rows)
     cases: list[tuple[str, str, str]] = []
     seen = set()
     lookup: dict[tuple[str, str], dict] = {}

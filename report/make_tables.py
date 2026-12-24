@@ -20,7 +20,7 @@ EXACT_REPEATS = 21
 
 
 def num(x: float, digits: int = 0) -> str:
-    return f"{x:.{digits}f}".replace(".", ",").replace("-", "$-$")
+    return f"{x:,.{digits}f}".translate(str.maketrans(",.", ".,")).replace("-", "$-$")
 
 
 def pvalue(p: float) -> str:
