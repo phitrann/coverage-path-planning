@@ -1,7 +1,6 @@
 # Hướng dẫn đưa phần LaTeX của Phi vào Overleaf (`template_HCMUT`)
 
-Project Overleaf nhóm:
-https://www.overleaf.com/project/6b2804d025d180768b16751d/share#25d822028444e573d29e78b40efbb7aa0d3cbaf95725b208
+Project Overleaf nhóm: `template_HCMUT` (hỏi trưởng nhóm để được mời).
 
 ## 1. Các tệp đã soạn sẵn trong thư mục `report/`
 
