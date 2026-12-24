@@ -62,11 +62,11 @@ Bảng~\ref{tab:exact-gap-auto} so $J_1$ với nghiệm của Exact A* trên 10 
 \input{tables/exact_gap}
 
 \paragraph{Thời gian tính và bộ nhớ.}
-Hình~\ref{fig:runtime} cho hệ số góc log--log của STC là $1{,}05$ trên mê cung và $1{,}10$ trên phòng ($R^2 \ge 0{,}98$), gần với giá trị 1 của độ phức tạp $O(N)$. Wavefront có hệ số $1{,}11$ và $1{,}09$. BA* có hệ số $1{,}12$ trên phòng nhưng $1{,}41$ trên mê cung. Qua năm lượt đo trên cùng máy, hệ số của Wavefront và BA* dao động trong khoảng $0{,}03$, còn của STC trong khoảng $0{,}1$. Chỉ khoảng cách giữa BA* trên mê cung và các trường hợp còn lại lớn hơn hẳn mức dao động này.
+Hình~\ref{fig:runtime} cho hệ số góc log--log của STC là $1{,}05$ trên cả mê cung và phòng ($R^2 \ge 0{,}98$), gần với giá trị 1 của độ phức tạp $O(N)$. Wavefront có hệ số $1{,}11$ và $1{,}09$. BA* có hệ số $1{,}12$ trên phòng nhưng $1{,}41$ trên mê cung. Qua sáu lượt đo trên cùng máy, hệ số của cả ba thuật toán dao động không quá $0{,}04$. Chỉ khoảng cách giữa BA* trên mê cung và các trường hợp còn lại lớn hơn hẳn mức dao động này. Runtime và bộ nhớ của STC được đo lại ở một lượt riêng sau khi thay bản cài đặt. Trong lượt đó, tổng median runtime của Wavefront và của BA* lệch không quá $2\%$ so với số liệu đã báo cáo, nên hai lượt so sánh được với nhau.
 
 Phần tăng thêm của BA* phù hợp với chi phí của các lần quay lui. Ở mỗi điểm tới hạn, thuật toán xét lại danh sách điểm quay lui rồi chạy A*, và mê cung có nhiều điểm tới hạn hơn: ở cỡ $128\times 128$, median là $20{,}7$ lần quay lui trên $1000$ ô, so với $2{,}6$ lần trên phòng. Kết quả \texttt{cProfile} trên tập chỉnh tham số cũng cho thấy hàm A* chiếm khoảng $72\%$ thời gian của BA*.
 
-Về bộ nhớ đỉnh, median thấp nhất thuộc về BA* trên phòng ($456$\,KB) và STC trên mê cung ($213$\,KB).
+Về bộ nhớ đỉnh, BA* có median thấp nhất trên cả phòng ($456$\,KB) và mê cung ($261$\,KB). STC dùng nhiều nhất ($2123$\,KB và $1359$\,KB), chủ yếu ở bước dựng danh sách ô kề trên chu trình cho từng ô.
 
 \begin{figure}[htbp]
 \centering
