@@ -89,6 +89,11 @@ python3 -m ccpp.run --cases manifests/report.json --out out/t10/figure --repeats
   --planner 'STC-DFS=stc_turns:plan_dfs' --planner 'STC đổi cạnh (x20)=stc_turns:plan_line_x20'
 python3 -m ccpp.plot_paths out/t10/figure/paths.json --case room-32-01 --out out/t10/figure/path_tree_exchange.svg
 rsvg-convert -f pdf out/t10/figure/path_tree_exchange.svg -o report/figs/path_tree_exchange.pdf
+# Hình so sánh DFS tham chiếu với nghiệm tối ưu trên square-16
+python3 -m ccpp.run --cases manifests/tiny_exact.json --out out/hinh_dfs --repeats 1 --no-memory --save-paths \
+  --planner 'DFS tham chiếu=ccpp.baseline:dfs_walk'
+python3 -m ccpp.plot_paths out/hinh_dfs/paths.json --case square-16 --out out/hinh_dfs/path_square-16.svg
+rsvg-convert -f pdf out/hinh_dfs/path_square-16.svg -o report/figs/path_square-16.pdf
 ```
 
 Hình minh họa ba thuật toán ở Mục 3 (cần `rsvg-convert`) và video demo cho phần thuyết trình (cần `ffmpeg`, Pillow; ra `out/demo/*.mp4`, 3 clip dài 29 giây):

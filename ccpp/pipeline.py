@@ -215,7 +215,7 @@ def main() -> int:
 
     # 5. Figures (SVG + vector PDF + 220-DPI PNG)
     (svg_dir / "runtime_loglog.svg").write_text(
-        render_runtime_svg(out_root / "report" / "summary.csv", "Runtime theo kích thước vùng phủ (MovingAI, log–log)"),
+        render_runtime_svg(out_root / "report" / "summary.csv"),
         encoding="utf-8",
     )
     if sens_rows:

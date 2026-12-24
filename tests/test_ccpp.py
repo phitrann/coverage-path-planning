@@ -17,7 +17,7 @@ from ccpp.latex_tables import (
     render_wilcoxon_table,
 )
 from ccpp.plot_exact import render_exact_svg
-from ccpp.plot_paths import render_case_svg
+from ccpp.plot_paths import planner_color, render_case_svg, vn
 from ccpp.plot_runtime import chart
 from ccpp.plot_sensitivity import render_sensitivity_svg
 from ccpp.run import _measure_peak_memory_kb, benchmark, summarize, write_csv
@@ -193,7 +193,7 @@ class CoverageTests(unittest.TestCase):
         self.assertEqual(summary[2]["errors"], 2)
         svg = render_case_svg(paths)
         self.assertIn("<svg", svg)
-        self.assertIn("Exact A* (Optimal)", svg)
+        self.assertIn("Exact A* (tối ưu)", svg)
 
     def test_repeats_are_interleaved_across_cases_but_reported_in_case_order(self):
         cases = [Case(name, "tiny", Grid(("." * size,)), (0, 0), "synthetic") for name, size in (("a", 2), ("b", 3))]
@@ -306,12 +306,14 @@ class CoverageTests(unittest.TestCase):
             write_csv(cross_path, crossovers)
             write_csv(exact_path, exact_tbl)
             write_csv(wil_path, compute_wilcoxon_table(rows))
-            svg = chart(csv_path, "Test Runtime")
-            self.assertIn("b=1.00", svg)
+            svg = chart(csv_path)
+            self.assertIn("b = 1,00", svg)
             sens_svg = render_sensitivity_svg(sens_path, cross_path)
             self.assertIn("λ*=1.00", sens_svg)
+            self.assertEqual(planner_color("STC đổi cạnh (x20)"), planner_color("STC-DFS"))
+            self.assertEqual([vn(v) for v in (0.5, 10000, 7)], ["0,5", "10.000", "7"])
             exact_svg = render_exact_svg(exact_path)
-            self.assertIn("10.0×", exact_svg)
+            self.assertIn("10,0×", exact_svg)
             self.assertIn(r"\begin{table}", render_main_benchmark_table(csv_path))
             self.assertIn(r"\begin{table}", render_wilcoxon_table(wil_path))
             self.assertIn(r"\begin{table}", render_partial_block_table(csv_path))
