@@ -96,6 +96,7 @@ Hình minh họa ba thuật toán ở Mục 3 (cần `rsvg-convert`) và video d
 ```sh
 python3 -m report.make_figs
 uv run --no-project --with pillow python -m report.make_demo
+uv run --no-project --with pillow python -m report.make_wavefront_video  # video Wavefront kèm lời thoại và phụ đề
 ```
 
 ## Bộ dữ liệu MovingAI và 5 manifest đi kèm
