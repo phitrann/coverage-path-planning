@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 from collections import deque
-from typing import Protocol
+from typing import Protocol 
 
 
 Coord = tuple[int, int]
@@ -269,3 +269,5 @@ def plan(grid: GridProtocol, start: Coord) -> list[Coord]:
             tour.extend(_shortest_fine_path(rows, tour[-1], start)[1:])
 
     return tour
+
+stc_plan = plan
