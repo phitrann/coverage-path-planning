@@ -13,7 +13,7 @@ So sánh **STC**, **Wavefront** và **BA*** theo đủ 6 metric CCPP chuẩn (**
 python3 -m unittest discover -s tests -v
 python3 -m ccpp.run --pilot --out out/pilot --repeats 3 --save-paths
 python3 -m ccpp.analyze out/pilot/summary.csv --out out/pilot/analysis
-python3 -m ccpp.plot_runtime out/pilot/summary.csv out/pilot/runtime.svg --title 'Pilot tổng hợp – DFS tham chiếu'
+python3 -m ccpp.plot_runtime out/pilot/summary.csv out/pilot/runtime.svg
 python3 -m ccpp.plot_paths out/pilot/paths.json --case narrow-door-9 --out out/pilot/narrow-door-9.svg
 ```
 
